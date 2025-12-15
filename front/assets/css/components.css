@@ -1,0 +1,755 @@
+/* ===== ENHANCED DATA TABLES ===== */
+.data-table {
+  background: white;
+  border-radius: 15px;
+  overflow: hidden;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+  position: relative;
+  border: 2px solid transparent;
+  background: linear-gradient(white, white) padding-box,
+              linear-gradient(45deg, var(--ntsa-primary), var(--ntsa-secondary)) border-box;
+}
+
+.data-table::before {
+  content: '📊 SECURE DATA TABLE';
+  position: absolute;
+  top: -10px;
+  right: 20px;
+  background: var(--ntsa-success);
+  color: white;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 0.65rem;
+  font-weight: 600;
+  z-index: 2;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+}
+
+.table th {
+  background: linear-gradient(90deg, var(--ntsa-primary) 0%, var(--ntsa-secondary) 100%);
+  color: white;
+  border: none;
+  padding: 15px;
+  font-weight: 600;
+  position: relative;
+  overflow: hidden;
+}
+
+.table th::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent);
+}
+
+.table th:first-child {
+  border-top-left-radius: 13px;
+}
+
+.table th:last-child {
+  border-top-right-radius: 13px;
+}
+
+.table td {
+  padding: 12px 15px;
+  border-color: #e9ecef;
+  transition: all 0.2s ease;
+  position: relative;
+}
+
+.table tbody tr {
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.table tbody tr::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--ntsa-primary);
+  transform: scaleX(0);
+  transition: transform 0.3s ease;
+}
+
+.table tbody tr:hover::before {
+  transform: scaleX(1);
+}
+
+.table tbody tr:hover {
+  background: linear-gradient(90deg, rgba(15, 76, 129, 0.05) 0%, transparent 100%);
+  transform: translateX(5px);
+}
+
+/* ===== ENHANCED STATUS BADGES ===== */
+.status-badge {
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  border: 1px solid transparent;
+}
+
+.status-badge::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+  transition: left 0.5s ease;
+}
+
+.status-badge:hover::before {
+  left: 100%;
+}
+
+.status-badge::after {
+  font-size: 0.7rem;
+  margin-left: 2px;
+}
+
+.status-active {
+  background: linear-gradient(135deg, #d4edda, #c3e6cb);
+  color: #155724;
+  border-color: #28a745;
+}
+
+.status-active::after {
+  content: '🟢';
+}
+
+.status-expired {
+  background: linear-gradient(135deg, #f8d7da, #f5c6cb);
+  color: #721c24;
+  border-color: #dc3545;
+}
+
+.status-expired::after {
+  content: '🔴';
+}
+
+.status-visiting {
+  background: linear-gradient(135deg, #fff3cd, #ffeaa7);
+  color: #856404;
+  border-color: #ffc107;
+}
+
+.status-visiting::after {
+  content: '🟡';
+}
+
+.status-blacklisted {
+  background: linear-gradient(135deg, #f5c6cb, #f1b0b7);
+  color: #721c24;
+  border-color: #dc3545;
+  position: relative;
+  overflow: hidden;
+}
+
+.status-blacklisted::after {
+  content: '⛔';
+}
+
+.status-blacklisted::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: -100%;
+  width: 200%;
+  height: 1px;
+  background: #dc3545;
+  transform: rotate(-45deg);
+  animation: strike 0.5s ease-in-out 0.2s forwards;
+}
+
+@keyframes strike {
+  to {
+    left: -10%;
+  }
+}
+
+/* ===== ENHANCED CARD STACK ===== */
+.card-stack {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 15px;
+  margin-top: 20px;
+  position: relative;
+}
+
+.card-stack::before {
+  content: '🎴 CARD MANAGEMENT';
+  position: absolute;
+  top: -25px;
+  left: 0;
+  background: var(--ntsa-primary);
+  color: white;
+  padding: 4px 12px;
+  border-radius: 8px;
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.available-card {
+  background: white;
+  border: 2px solid #e9ecef;
+  border-radius: 10px;
+  padding: 15px;
+  text-align: center;
+  transition: all 0.3s ease;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+}
+
+.available-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--ntsa-success);
+  transform: scaleX(0);
+  transition: transform 0.3s ease;
+}
+
+.available-card:hover::before {
+  transform: scaleX(1);
+}
+
+.available-card:hover {
+  border-color: var(--ntsa-secondary);
+  transform: translateY(-5px) scale(1.02);
+  box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+}
+
+.available-card.selected {
+  border-color: var(--ntsa-primary);
+  background: linear-gradient(135deg, rgba(15, 76, 129, 0.1), rgba(0, 151, 167, 0.05));
+  transform: scale(1.05);
+  box-shadow: 0 6px 20px rgba(15, 76, 129, 0.3);
+}
+
+.available-card.selected::before {
+  transform: scaleX(1);
+  background: var(--ntsa-primary);
+}
+
+.available-card.in-use {
+  border-color: var(--ntsa-danger);
+  background: linear-gradient(135deg, rgba(220, 53, 69, 0.1), rgba(220, 53, 69, 0.05));
+  cursor: not-allowed;
+  opacity: 0.7;
+  position: relative;
+}
+
+.available-card.in-use::after {
+  content: '🔒 IN USE';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-45deg);
+  background: var(--ntsa-danger);
+  color: white;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 0.6rem;
+  font-weight: 600;
+  opacity: 0.9;
+}
+
+/* ===== ENHANCED CARD SELECTOR ===== */
+.card-selector-container {
+  margin-bottom: 0.5rem;
+  position: relative;
+}
+
+.card-selector-container::before {
+  content: '💳 SELECT CARD';
+  position: absolute;
+  top: -20px;
+  left: 0;
+  background: var(--ntsa-info);
+  color: white;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 0.65rem;
+  font-weight: 600;
+}
+
+.card-selector {
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.card-selector::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+  transition: left 0.5s ease;
+}
+
+.card-selector:hover::before {
+  left: 100%;
+}
+
+.card-selector:hover {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.card-selector.active {
+  background: linear-gradient(135deg, var(--ntsa-primary), var(--ntsa-secondary)) !important;
+  color: white !important;
+  border-color: var(--ntsa-primary) !important;
+  transform: scale(1.05);
+  box-shadow: 0 6px 20px rgba(15, 76, 129, 0.4);
+}
+
+.card-selector.active::after {
+  content: '✓';
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-weight: bold;
+}
+
+/* ===== ENHANCED VISITOR CARD PREVIEW ===== */
+.visitor-card-preview {
+  width: 336px;
+  height: 212px;
+  border: 3px solid transparent;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--ntsa-primary), var(--ntsa-secondary));
+  color: white;
+  padding: 12px;
+  text-align: center;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+  font-family: 'Segoe UI', sans-serif;
+  position: relative;
+  overflow: hidden;
+}
+
+.visitor-card-preview::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: 
+    repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 10px,
+      rgba(255,255,255,0.1) 10px,
+      rgba(255,255,255,0.1) 20px
+    );
+  pointer-events: none;
+}
+
+.visitor-card-preview::after {
+  content: 'OFFICIAL NTSA VISITOR BADGE';
+  position: absolute;
+  bottom: 8px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 8px;
+  color: rgba(255,255,255,0.7);
+  letter-spacing: 1px;
+}
+
+.visitor-photo {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.2);
+  margin: 0 auto 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  color: rgba(255,255,255,0.8);
+  border: 3px solid rgba(255,255,255,0.3);
+  overflow: hidden;
+  position: relative;
+  transition: all 0.3s ease;
+}
+
+.visitor-photo:hover {
+  transform: scale(1.1);
+  border-color: rgba(255,255,255,0.6);
+}
+
+.visitor-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  transition: transform 0.3s ease;
+}
+
+.visitor-photo:hover img {
+  transform: scale(1.1);
+}
+
+.visitor-details {
+  font-size: 10px;
+  text-align: left;
+  background: rgba(255,255,255,0.15);
+  border-radius: 8px;
+  padding: 8px;
+  margin: 10px 0;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,255,0.2);
+}
+
+.visitor-details strong {
+  color: rgba(255,255,255,0.9);
+}
+
+/* ===== ENHANCED BLACKLIST WARNING ===== */
+.blacklist-warning {
+  background: linear-gradient(135deg, #f8d7da, #f5c6cb);
+  border: 2px solid #dc3545;
+  border-radius: 12px;
+  padding: 20px;
+  margin: 15px 0;
+  position: relative;
+  overflow: hidden;
+  animation: alertPulse 2s infinite;
+}
+
+.blacklist-warning::before {
+  content: '🚫 SECURITY ALERT';
+  position: absolute;
+  top: -10px;
+  left: 20px;
+  background: #dc3545;
+  color: white;
+  padding: 4px 12px;
+  border-radius: 8px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  z-index: 1;
+}
+
+.blacklist-warning::after {
+  content: '⚠️';
+  position: absolute;
+  top: 50%;
+  right: 20px;
+  transform: translateY(-50%);
+  font-size: 2rem;
+  opacity: 0.3;
+}
+
+@keyframes alertPulse {
+  0%, 100% { 
+    border-color: #dc3545;
+    box-shadow: 0 4px 15px rgba(220, 53, 69, 0.3);
+  }
+  50% { 
+    border-color: #ff6b6b;
+    box-shadow: 0 4px 20px rgba(220, 53, 69, 0.5);
+  }
+}
+
+/* ===== ENHANCED REPORTS CHART ===== */
+.chart-container {
+  height: 400px;
+  background: white;
+  border-radius: 12px;
+  padding: 25px;
+  margin: 20px 0;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+  position: relative;
+  border: 2px solid transparent;
+  background: linear-gradient(white, white) padding-box,
+              linear-gradient(45deg, var(--ntsa-primary), var(--ntsa-secondary)) border-box;
+}
+
+.chart-container::before {
+  content: '📈 ANALYTICS DASHBOARD';
+  position: absolute;
+  top: -12px;
+  left: 20px;
+  background: var(--ntsa-info);
+  color: white;
+  padding: 4px 12px;
+  border-radius: 8px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  z-index: 1;
+}
+
+/* ===== ENHANCED ERROR MESSAGE ===== */
+.error-message {
+  color: #dc3545;
+  font-size: 0.875rem;
+  margin-top: 0.25rem;
+  padding: 8px 12px;
+  background: rgba(220, 53, 69, 0.1);
+  border-radius: 6px;
+  border-left: 3px solid #dc3545;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  animation: slideInRight 0.3s ease;
+}
+
+.error-message::before {
+  content: '❌';
+  font-size: 0.8rem;
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* ===== ENHANCED CONTENT SECTIONS ===== */
+.content-section {
+  animation: fadeInUp 0.4s ease-out;
+  position: relative;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ===== SECURITY BADGE COMPONENT ===== */
+.security-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  background: linear-gradient(135deg, var(--ntsa-success), #28a745);
+  color: white;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(40, 167, 69, 0.3);
+  animation: securityPulse 3s infinite;
+}
+
+@keyframes securityPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+/* ===== LOADING SPINNER ===== */
+.loading-spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid #f3f3f3;
+  border-top: 3px solid var(--ntsa-primary);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin: 20px auto;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* ===== SUCCESS CHECKMARK ===== */
+.success-checkmark {
+  width: 40px;
+  height: 40px;
+  margin: 20px auto;
+  position: relative;
+}
+
+.success-checkmark::before {
+  content: '';
+  position: absolute;
+  width: 20px;
+  height: 10px;
+  border-left: 3px solid var(--ntsa-success);
+  border-bottom: 3px solid var(--ntsa-success);
+  transform: rotate(-45deg);
+  top: 50%;
+  left: 50%;
+  margin-top: -5px;
+  margin-left: -10px;
+  animation: checkmark 0.3s ease;
+}
+
+@keyframes checkmark {
+  from {
+    opacity: 0;
+    transform: rotate(-45deg) scale(0.5);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(-45deg) scale(1);
+  }
+}
+
+/* ===== NUCLEAR SECURITY OVERLAY ===== */
+.nuclear-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(15, 76, 129, 0.95);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  color: white;
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.nuclear-overlay::before {
+  content: '🛡️ NUCLEAR SECURITY ACTIVE';
+  margin-bottom: 20px;
+  font-size: 2rem;
+  animation: nuclearPulse 2s infinite;
+}
+
+@keyframes nuclearPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+/* ===== RESPONSIVE ENHANCEMENTS ===== */
+@media (max-width: 768px) {
+  .data-table::before {
+    font-size: 0.6rem;
+    padding: 3px 8px;
+    right: 10px;
+  }
+  
+  .visitor-card-preview {
+    width: 280px;
+    height: 180px;
+    transform: scale(0.9);
+  }
+  
+  .card-stack {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px;
+  }
+  
+  .chart-container {
+    height: 300px;
+    padding: 15px;
+  }
+  
+  .blacklist-warning {
+    padding: 15px;
+  }
+  
+  .blacklist-warning::before {
+    font-size: 0.6rem;
+    left: 10px;
+  }
+}
+
+@media (max-width: 480px) {
+  .visitor-card-preview {
+    width: 250px;
+    height: 160px;
+    transform: scale(0.8);
+  }
+  
+  .card-stack {
+    grid-template-columns: 1fr;
+  }
+  
+  .table td, .table th {
+    padding: 8px 10px;
+    font-size: 0.875rem;
+  }
+}
+
+/* ===== ACCESSIBILITY ENHANCEMENTS ===== */
+@media (prefers-reduced-motion: reduce) {
+  .status-badge,
+  .available-card,
+  .card-selector,
+  .table tbody tr,
+  .visitor-photo,
+  .security-badge,
+  .nuclear-overlay::before {
+    animation: none;
+    transition: none;
+  }
+  
+  .status-blacklisted::before {
+    animation: none;
+    display: none;
+  }
+}
+
+/* ===== DARK MODE SUPPORT ===== */
+@media (prefers-color-scheme: dark) {
+  .data-table,
+  .chart-container {
+    background: linear-gradient(#1a1a1a, #1a1a1a) padding-box,
+                linear-gradient(45deg, var(--ntsa-primary), var(--ntsa-secondary)) border-box;
+  }
+  
+  .available-card {
+    background: #2d2d2d;
+    border-color: #404040;
+    color: #e0e0e0;
+  }
+}
+
+/* ===== PRINT OPTIMIZATIONS ===== */
+@media print {
+  .data-table::before,
+  .card-stack::before,
+  .card-selector-container::before,
+  .chart-container::before,
+  .blacklist-warning::before {
+    display: none;
+  }
+  
+  .available-card {
+    break-inside: avoid;
+    box-shadow: none !important;
+    transform: none !important;
+  }
+}

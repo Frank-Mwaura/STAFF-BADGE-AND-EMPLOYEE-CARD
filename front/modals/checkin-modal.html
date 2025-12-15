@@ -1,0 +1,320 @@
+<!-- Visitor Check-In Modal -->
+<div class="modal fade" id="checkInModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+
+      <!-- HEADER -->
+      <div class="modal-header">
+        <h5 class="modal-title">
+          <i class="fas fa-user-plus me-2"></i>Visitor Check-In
+        </h5>
+        <button type="button" class="btn-close" onclick="window.nuclearModal.hide('checkInModal')"
+          aria-label="Close"></button>
+      </div>
+
+      <!-- BODY -->
+      <div class="modal-body position-relative">
+
+        <!-- Loading Overlay -->
+        <div id="checkInLoading" class="loading-overlay hidden">
+          <div class="text-center">
+            <div class="spinner-border text-primary mb-2"></div>
+            <p>Processing check-in...</p>
+          </div>
+        </div>
+
+        <!-- Blacklist Result -->
+        <div id="blacklistCheck" class="hidden">
+          <div class="alert alert-danger">
+            <h6 class="mb-1"><i class="fas fa-exclamation-triangle me-2"></i>Security Alert</h6>
+            <p id="blacklistMessage" class="mb-2"></p>
+
+            <div class="d-flex gap-2">
+              <button type="button" class="btn btn-sm btn-danger" id="blockEntryBtn">
+                <i class="fas fa-ban me-1"></i>Block Entry
+              </button>
+              <button type="button" class="btn btn-sm btn-warning" id="proceedAnywayBtn">
+                <i class="fas fa-exclamation me-1"></i>Proceed Anyway
+              </button>
+              <button type="button" class="btn btn-sm btn-secondary" id="clearFormBtn">
+                <i class="fas fa-times me-1"></i>Clear Form
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- FORM START -->
+        <form id="visitorCheckInForm">
+
+          <div class="row">
+
+            <!-- LEFT SIDE -->
+            <div class="col-md-6">
+              <h6 class="text-secondary fw-bold mb-3">Visitor Information</h6>
+
+              <!-- ID TYPE -->
+              <div class="mb-3">
+                <label class="form-label fw-semibold">Select ID Type *</label>
+                <select class="form-select" id="idType" name="idType" required>
+                  <option value="">Select ID Type</option>
+                  <option value="KE">National ID (Citizen)</option>
+                  <option value="NKE">Alien ID</option>
+                  <option value="NKENR">Passport / Foreigner</option>
+                </select>
+              </div>
+
+              <!-- ID Number + Fetch -->
+              <div class="mb-3 d-flex align-items-end">
+                <div class="flex-grow-1 me-2">
+                  <label for="visitorIdNumber" class="form-label fw-semibold">ID Number *</label>
+                  <input type="text" class="form-control" id="visitorIdNumber" name="visitorIdNumber"
+                    placeholder="Enter ID number" required>
+                </div>
+                <button type="button" id="fetchVisitorBtn" class="btn btn-primary mt-3">
+                  <i class="fas fa-search me-1"></i> Fetch
+                </button>
+              </div>
+
+              <!-- FIRST NAME -->
+              <div class="mb-3">
+                <label class="form-label fw-semibold">First Name *</label>
+                <input type="text" class="form-control" id="firstName" required>
+              </div>
+
+              <!-- SECOND NAME -->
+              <div class="mb-3">
+                <label class="form-label fw-semibold">Second Name *</label>
+                <input type="text" class="form-control" id="secondName" required>
+              </div>
+
+              <!-- LAST NAME -->
+              <div class="mb-3">
+                <label class="form-label fw-semibold">Last Name (Surname) *</label>
+                <input type="text" class="form-control" id="lastName" required>
+              </div>
+
+              <!-- MOBILE -->
+              <div class="mb-3">
+                <label class="form-label fw-semibold">Mobile Number *</label>
+                <input type="tel" class="form-control" id="visitorMobile" required>
+              </div>
+            </div>
+
+            <!-- RIGHT SIDE -->
+            <div class="col-md-6">
+              <h6 class="text-secondary fw-bold mb-3">Visit Information</h6>
+
+              <!-- DIRECTORATE -->
+              <div class="mb-3">
+                <label class="form-label fw-semibold">Directorate *</label>
+                <select class="form-select" id="directorate" required>
+                  <option value="">Select Directorate</option>
+                  <option value="Corporation Secretary & Legal Services Directorate">Corporation Secretary & Legal
+                    Services Directorate</option>
+                  <option value="Motor Vehicle Registration & Licensing Directorate">Motor Vehicle Registration &
+                    Licensing Directorate</option>
+                  <option value="Motor Vehicle Inspection & Safety Audits Directorate">Motor Vehicle Inspection & Safety
+                    Audits Directorate</option>
+                  <option value="Road Safety Directorate">Road Safety Directorate</option>
+                  <option value="Corporate Services Directorate">Corporate Services Directorate</option>
+                  <option value="Director General">Director General</option>
+                  <option value="Internal Audit & Risk Assurance Directorate">Internal Audit & Risk Assurance
+                    Directorate</option>
+                  <option value="Chairman">Chairman</option>
+                </select>
+              </div>
+
+              <!-- DEPARTMENT -->
+              <div class="mb-3">
+                <label class="form-label fw-semibold">Department *</label>
+                <select class="form-select" id="department" required>
+                  <option value="">Select Department</option>
+                  <option value="Legal Services">Legal Services</option>
+                  <option value="Registration">Registration</option>
+                  <option value="Licensing">Licensing</option>
+                  <option value="Motor Vehicle Inspections">Motor Vehicle Inspections</option>
+                  <option value="MVI Safety Audit">MVI Safety Audit</option>
+                  <option value="Road Safety Education & Programs">Road Safety Education & Programs</option>
+                  <option value="Road Safety Compliance & Driver Training & Testing">Road Safety Compliance & Driver
+                    Training & Testing</option>
+                  <option value="Corporate Research Strategy & Planning">Corporate Research Strategy & Planning</option>
+                  <option value="Finance">Finance</option>
+                  <option value="Hr & Admin">Hr & Admin</option>
+                  <option value="ICT">ICT</option>
+                  <option value="Supply Chain Management">Supply Chain Management</option>
+                  <option value="DCI">DCI</option>
+                  <option value="Corporates affairs and communication">Corporates affairs and communication</option>
+                  <option value="Director General">Director General</option>
+                  <option value="Chairman">Chairman</option>
+                  <option value="Audit office">Audit office</option>
+                  <option value="Regional office">Regional office</option>
+                </select>
+              </div>
+
+              <!-- SECTION -->
+              <div class="mb-3">
+                <label class="form-label fw-semibold">Section *</label>
+                <select class="form-select" id="section" required>
+                  <option value="">Select Section</option>
+                  <option value="Deputy director Legal">Deputy director Legal</option>
+                  <option value="Legal services office">Legal services office</option>
+                  <option value="Transfers of vehicles">Transfers of vehicles</option>
+                  <option value="New Vehicle Registration">New Vehicle Registration</option>
+                  <option value="No Plate collection">No Plate collection</option>
+                  <option value="Logbook collection">Logbook collection</option>
+                  <option value="Registration Records">Registration Records</option>
+                  <option value="Motor cycles Registration">Motor cycles Registration</option>
+                  <option value="Incharge and discharges">Incharge and discharges</option>
+                  <option value="Compliance">Compliance</option>
+                  <option value="RSl">RSl</option>
+                  <option value="Psv">Psv</option>
+                  <option value="Driving license">Driving license</option>
+                  <option value="Smart dl">Smart dl</option>
+                  <option value="Deputy Director MVI">Deputy Director MVI</option>
+                  <option value="MVI office">MVI office</option>
+                  <option value="Deputy Director MVI audit">Deputy Director MVI audit</option>
+                  <option value="MVI audit office">MVI audit office</option>
+                  <option value="Deputy Director RS">Deputy Director RS</option>
+                  <option value="Education and Programs office">Education and Programs office</option>
+                  <option value="Deputy Director DTU">Deputy Director DTU</option>
+                  <option value="Dtu office">Dtu office</option>
+                  <option value="Dtu support">Dtu support</option>
+                  <option value="Deputy director Finance">Deputy director Finance</option>
+                  <option value="Finance office">Finance office</option>
+                  <option value="Deputy Director HRDM">Deputy Director HRDM</option>
+                  <option value="Security Office">Security Office</option>
+                  <option value="Hr office">Hr office</option>
+                  <option value="Admin office">Admin office</option>
+                  <option value="Transport office">Transport office</option>
+                  <option value="Deputy director ICT">Deputy director ICT</option>
+                  <option value="Itims Technical support">Itims Technical support</option>
+                  <option value="ICT office">ICT office</option>
+                  <option value="Deputy director Procurement">Deputy director Procurement</option>
+                  <option value="Procurement office">Procurement office</option>
+                  <option value="Tender submissions">Tender submissions</option>
+                  <option value="Payments and invoices">Payments and invoices</option>
+                  <option value="Deputy Director Investigation Unit">Deputy Director Investigation Unit</option>
+                  <option value="Investigation office Unit">Investigation office Unit</option>
+                  <option value="Deputy director Corporates affairs and communication">Deputy director Corporates
+                    affairs and communication</option>
+                  <option value="Communication call center">Communication call center</option>
+                  <option value="Customer care office">Customer care office</option>
+                  <option value="Itims support issues">Itims support issues</option>
+                  <option value="DG's Office">DG's Office</option>
+                  <option value="Field office">Field office</option>
+                  <option value="Chairmans office">Chairmans office</option>
+                  <option value="field office">field office</option>
+                  <option value="Deputy director Audit">Deputy director Audit</option>
+                  <option value="Audit office">Audit office</option>
+                  <option value="Field Offices">Field Offices</option>
+                </select>
+              </div>
+
+              <!-- FLOOR -->
+              <div class="mb-3">
+                <label class="form-label fw-semibold">Floor *</label>
+                <select class="form-select" id="visitFloor" required>
+                  <option value="">Select Floor</option>
+                  <option>Ground Floor</option>
+                  <option>8th Floor</option>
+                  <option>9th Floor</option>
+                  <option>Likoni Road</option>
+                </select>
+              </div>
+
+              <!-- NATURE -->
+              <div class="mb-3">
+                <label class="form-label fw-semibold">Nature of Visit *</label>
+                <select class="form-select" id="natureOfVisit" required>
+                  <option value="">Select Nature</option>
+                  <option>Complaints</option>
+                  <option>Licensing Issues</option>
+                  <option>Meeting</option>
+                  <option>Personal</option>
+                </select>
+              </div>
+
+              <!-- REASON -->
+              <div class="mb-3">
+                <label class="form-label fw-semibold">Reason for Visit *</label>
+                <select class="form-select" id="reasonForVisit" required>
+                  <option value="">Select Reason</option>
+                  <option>Follow Up</option>
+                  <option>Submission</option>
+                  <option>Enquiries</option>
+                  <option>Meeting</option>
+                  <option>Interview</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- CARD SELECTION -->
+          <div class="mt-4">
+            <h6 class="text-secondary fw-bold mb-3">Visitor Card Assignment</h6>
+
+            <div id="availableCards" class="card-selector-container">
+              <div class="text-center py-4">
+                <div class="spinner-border text-primary" role="status">
+                  <span class="visually-hidden">Loading...</span>
+                </div>
+                <p class="mt-2 text-muted">Loading available cards...</p>
+              </div>
+            </div>
+
+            <div id="cardSelectionError" class="alert alert-danger mt-3 d-none" role="alert">
+              <i class="fas fa-exclamation-triangle me-2"></i>
+              <strong>Failed to load cards:</strong> <span id="cardErrorText"></span>
+            </div>
+
+            <div id="noAvailableCards" class="alert alert-warning mt-3 d-none" role="alert">
+              <i class="fas fa-info-circle me-2"></i>
+              <strong>No available cards</strong> – All cards are currently in use or under maintenance.
+            </div>
+
+            <div class="alert alert-info mt-3">
+              <small><i class="fas fa-info-circle me-1"></i>Click on a card below to assign it to the visitor</small>
+            </div>
+
+            <input type="hidden" id="selectedCardNumber" name="selectedCardNumber">
+            <input type="hidden" id="selectedCardDbId" name="selectedCardDbId" required>
+          </div>
+
+          <!-- FOOTER -->
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" onclick="window.nuclearModal.hide('checkInModal')">
+              <i class="fas fa-times me-2"></i>Cancel
+            </button>
+
+            <button type="submit" class="btn btn-primary d-flex align-items-center gap-2" id="checkInVisitorBtn">
+              <i class="fas fa-check"></i>
+              <span>Check In Visitor</span>
+            </button>
+          </div>
+
+        </form>
+      </div>
+
+    </div>
+  </div>
+</div>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const cardDropdown = document.getElementById("visitCardNumber");
+    if (!cardDropdown) return;
+
+    // AUTO-GENERATE NTSA001 → NTSA300
+    for (let i = 1; i <= 300; i++) {
+      const padded = i.toString().padStart(3, '0');
+      const cardId = `NTSA${padded}`;
+
+      const option = document.createElement("option");
+      option.value = cardId;
+      option.textContent = cardId;
+
+      cardDropdown.appendChild(option);
+    }
+
+    console.log("✅ Visitor Check-In card list loaded (NTSA001 → NTSA300)");
+  });
+</script>

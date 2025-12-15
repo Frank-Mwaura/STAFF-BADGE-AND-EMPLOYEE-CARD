@@ -1,0 +1,63 @@
+<!-- views/user-management.html -->
+<div id="userManagementSection" class="content-section hidden">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0">User & Role Management</h2>
+    <div>
+      <button class="btn btn-primary me-2" data-bs-toggle="modal" data-bs-target="#addUserModal">
+        <i class="fas fa-user-plus me-2"></i>Add User
+      </button>
+      <button class="btn btn-outline-secondary" id="exportUsersBtn">
+        <i class="fas fa-download me-2"></i>Export Users
+      </button>
+    </div>
+  </div>
+
+  <!-- User Statistics -->
+  <div class="row mb-4">
+    <div class="col-md-3">
+      <div class="dashboard-card employees">
+        <div class="icon">
+          <i class="fas fa-users"></i>
+        </div>
+        <h3 id="totalUsersCount">0</h3>
+        <p>Total Users</p>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="dashboard-card visitors">
+        <div class="icon">
+          <i class="fas fa-user-check"></i>
+        </div>
+        <h3 id="activeUsersCount">0</h3>
+        <p>Active Users</p>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="dashboard-card active">
+        <div class="icon">
+          <i class="fas fa-clock"></i>
+        </div>
+        <h3 id="onlineUsersCount">0</h3>
+        <p>Online Now</p>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="dashboard-card reports">
+        <div class="icon">
+          <i class="fas fa-shield-alt"></i>
+        </div>
+        <h3 id="adminUsersCount">0</h3>
+        <p>Administrators</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Users List -->
+  <div class="row">
+    <div class="col-12">
+      <div id="usersList">
+        <!-- Users will be populated here -->
+      </div>
+    </div>
+  </div>
+</div>

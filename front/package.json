@@ -1,0 +1,24 @@
+{
+  "name": "ntsa-system",
+  "version": "1.0.0",
+  "description": "NTSA Staff and Visitor Management frontend - static HTML, CSS, and JS.",
+  "main": "index.html",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "dev": "live-server --port=8080",
+    "start": "live-server --port=8080",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "frontend",
+    "ntsa",
+    "visitor-management"
+  ],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "live-server": "^1.2.2"
+  }
+}

@@ -1,0 +1,40 @@
+<!-- views/dashboard.html -->
+<div id="dashboardSection" class="content-section hidden fade-section">
+  <!-- Header -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0 fw-bold text-ntsa-primary">
+      <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+    </h2>
+    <button class="btn btn-outline-primary d-lg-none shadow-sm" id="sidebarToggleMobile" aria-label="Toggle Sidebar">
+      <i class="fas fa-bars"></i>
+    </button>
+  </div>
+
+  <!-- Dashboard Cards -->
+  <div class="row g-3" id="dashboardCards">
+    <div class="col-12 text-center py-4">
+      <div class="spinner-border text-primary me-2"></div>
+      <span class="fw-semibold text-muted">Loading dashboard data...</span>
+    </div>
+  </div>
+
+  <!-- Recent Activity -->
+  <div class="row mt-4">
+    <div class="col-12">
+      <div class="card shadow-sm border-0">
+        <div class="card-header bg-ntsa-primary text-white d-flex align-items-center">
+          <i class="fas fa-clock me-2"></i>
+          <h5 class="mb-0">Recent Activity</h5>
+        </div>
+        <div class="card-body bg-light">
+          <div id="recentActivity" class="min-vh-20">
+            <div class="text-center py-3">
+              <div class="spinner-border spinner-border-sm text-primary me-2"></div>
+              <span class="fw-semibold text-muted">Loading recent activities...</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

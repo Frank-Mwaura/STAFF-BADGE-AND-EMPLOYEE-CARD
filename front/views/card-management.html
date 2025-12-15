@@ -1,0 +1,62 @@
+<!-- views/card-management.html -->
+<div id="cardManagementSection" class="content-section hidden">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0">Physical Card Management</h2>
+    <div>
+      <button class="btn btn-outline-primary me-2" id="addCardBtn" data-bs-toggle="modal" data-bs-target="#addCardModal">
+        <i class="fas fa-plus me-2"></i>Add New Card
+      </button>
+      <button class="btn btn-outline-secondary me-2" id="bulkUpdateBtn">
+        <i class="fas fa-edit me-2"></i>Bulk Update
+      </button>
+      <button class="btn btn-outline-info" id="cardReportBtn">
+        <i class="fas fa-chart-line me-2"></i>Card Usage Report
+      </button>
+    </div>
+  </div>
+
+  <!-- Card Statistics -->
+  <div class="row mb-4">
+    <div class="col-md-3">
+      <div class="dashboard-card employees">
+        <div class="icon">
+          <i class="fas fa-id-card"></i>
+        </div>
+        <h3 id="totalCardsCount">0</h3>
+        <p>Total Cards</p>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="dashboard-card visitors">
+        <div class="icon">
+          <i class="fas fa-check-circle"></i>
+        </div>
+        <h3 id="availableCardsCount">0</h3>
+        <p>Available Cards</p>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="dashboard-card active">
+        <div class="icon">
+          <i class="fas fa-user-tag"></i>
+        </div>
+        <h3 id="inUseCardsCount">0</h3>
+        <p>Cards In Use</p>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="dashboard-card reports">
+        <div class="icon">
+          <i class="fas fa-tools"></i>
+        </div>
+        <h3 id="maintenanceCardsCount">0</h3>
+        <p>Under Maintenance</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Card Grid -->
+  <div class="card-stack" id="cardStack">
+    <!-- Physical cards will be populated here -->
+  </div>
+</div>

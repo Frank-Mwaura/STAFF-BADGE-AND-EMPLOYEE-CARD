@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="NTSA Staff and Visitor Management System">
+  <meta name="theme-color" content="#0d6efd">
+  <title>NTSA Badge & Visitor Management System</title>
+
+  <!-- ===== CHROME EXTENSION PROTECTION ===== -->
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="google" content="notranslate">
+  <meta name="format-detection" content="telephone=no">
+  
+  <!-- FIXED CSP: Added cdnjs.cloudflare.com to connect-src for source maps -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' http://127.0.0.1:3004 http://localhost:3004 https://cdnjs.cloudflare.com data: blob:; img-src 'self' data: blob: https:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; font-src 'self' https://cdnjs.cloudflare.com data:; connect-src 'self' http://127.0.0.1:3004 http://localhost:3004 https://cdnjs.cloudflare.com;">
+
+  <!-- Extension Conflict Prevention -->
+  <script>
+    // Prevent browser extension interference
+    (function() {
+      'use strict';
+      
+      // Store original methods before extensions can override them
+      const originalGetElementsByTagName = Element.prototype.getElementsByTagName;
+      
+      // Protect against extension overwrites
+      try {
+        Object.defineProperty(Element.prototype, 'getElementsByTagName', {
+          value: originalGetElementsByTagName,
+          writable: false,
+          configurable: false
+        });
+      } catch (e) {
+        // Already defined, skip
+      }
+      
+      // Suppress extension errors from console
+      const originalConsoleError = console.error;
+      console.error = function(...args) {
+        const errorString = args.join(' ');
+        // Filter out known extension errors
+        if (errorString.includes('content_script.js') || 
+            errorString.includes('extension') ||
+            errorString.includes('chrome-extension://')) {
+          return; // Suppress extension errors
+        }
+        originalConsoleError.apply(console, args);
+      };
+      
+      // Prevent extension script errors from breaking the page
+      window.addEventListener('error', function(e) {
+        if (e.filename && (e.filename.includes('content_script') || 
+            e.filename.includes('extension') ||
+            e.filename.includes('chrome-extension://'))) {
+          e.preventDefault();
+          e.stopPropagation();
+          return false;
+        }
+      }, true);
+      
+    })();
+  </script>
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/x-icon" href="assets/images/ntsalogo.png">
+  <link rel="shortcut icon" type="image/x-icon" href="assets/images/ntsalogo.png">
+
+  <!-- External Libraries -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+  <!-- Application Styles -->
+  <link href="assets/css/main.css" rel="stylesheet">
+  <link href="assets/css/components.css" rel="stylesheet">
+  <link href="assets/css/badges.css" rel="stylesheet">
+  <link href="assets/css/modals.css" rel="stylesheet">
+  <link href="assets/css/responsive.css" rel="stylesheet">
+</head>
+
+<body>
+  <div class="main-container">
+    <!-- Navigation -->
+    <div id="navbar-container"></div>
+
+    <!-- Role Selection Page -->
+    <div id="role-selection-container"></div>
+
+    <!-- Login Page -->
+    <div id="login-container"></div>
+
+    <!-- Main Application Layout -->
+    <div id="mainApp" class="hidden">
+      <!-- Sidebar -->
+      <div id="sidebar-container"></div>
+
+      <!-- Main Content Area -->
+      <main class="main-content" id="mainContent">
+        <!-- Dashboard Section -->
+        <div id="dashboard-container"></div>
+
+        <!-- Visitor Management Section -->
+        <div id="visitor-management-container"></div>
+
+        <!-- Employee Badge Section -->
+        <div id="employee-badge-container"></div>
+
+        <!-- Card Management Section -->
+        <div id="card-management-container"></div>
+
+        <!-- User Management Section -->
+        <div id="user-management-container"></div>
+
+        <!-- Reports Section -->
+        <div id="reports-container"></div>
+      </main>
+    </div>
+
+    <!-- Modals Container -->
+    <div id="modals-container"></div>
+
+    <!-- Footer -->
+    <div id="footer-container"></div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container position-fixed bottom-0 end-0 p-3">
+    <div id="toastNotification" class="toast" role="alert">
+      <div class="toast-header">
+        <strong class="me-auto" id="toastTitle">Notification</strong>
+        <button type="button" class="btn-close" data-bs-dismiss="toast"></button>
+      </div>
+      <div class="toast-body" id="toastMessage">Message content here</div>
+    </div>
+  </div>
+
+  <!-- External Libraries -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+
+  <!-- Global App Configuration -->
+  <script>
+    window.AppConfig = {
+      baseUrl: 'http://127.0.0.1:3004',
+      apiPrefix: '/api'
+    };
+    
+    // Safe Bootstrap Modal initialization wrapper
+    window.safeInitModal = function(modalId) {
+      try {
+        const modalElement = document.getElementById(modalId);
+        if (!modalElement) return null;
+        
+        // Check if Bootstrap is loaded
+        if (typeof bootstrap === 'undefined' || !bootstrap.Modal) {
+          console.warn('Bootstrap not loaded yet');
+          return null;
+        }
+        
+        // Initialize with safe defaults
+        return new bootstrap.Modal(modalElement, {
+          backdrop: true,
+          keyboard: true,
+          focus: true
+        });
+      } catch (error) {
+        console.error('Error initializing modal:', error);
+        return null;
+      }
+    };
+    
+    // Component loader helper
+    window.loadComponent = async function(containerId, componentPath) {
+      try {
+        const response = await fetch(componentPath);
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        const html = await response.text();
+        const container = document.getElementById(containerId);
+        if (container) {
+          container.innerHTML = html;
+        }
+      } catch (error) {
+        console.error(`Failed to load component ${componentPath}:`, error);
+      }
+    };
+  </script>
+
+  <!-- Core Application Scripts -->
+  <script src="assets/js/core/config.js"></script>
+  <script src="assets/js/core/app-state.js"></script>
+  <script src="assets/js/core/api-client.js"></script>
+
+  <!-- Data -->
+  <script src="assets/js/data/mock-data.js"></script>
+
+  <!-- Utility Scripts -->
+  <script src="assets/js/utils/date-utils.js"></script>
+  <script src="assets/js/utils/helpers.js"></script>
+  <script src="assets/js/utils/logging.js"></script>
+
+  <!-- UI Scripts -->
+  <script src="assets/js/ui/notifications.js"></script>
+  <script src="assets/js/ui/sidebar.js"></script>
+  <script src="assets/js/ui/modals.js"></script>
+  <script src="assets/js/ui/validation.js"></script>
+
+  <!-- Auth Scripts -->
+  <script src="assets/js/auth/role-selection.js"></script>
+  <script src="assets/js/auth/login.js"></script>
+  <script src="assets/js/auth/logout.js"></script>
+
+  <!-- Dashboard Scripts -->
+  <script src="assets/js/dashboard/dashboard.js"></script>
+  <script src="assets/js/dashboard/stats.js"></script>
+
+  <!-- Visitor Scripts -->
+  <script src="assets/js/visitors/checkin.js"></script>
+  <script src="assets/js/visitors/checkout.js"></script>
+  <script src="assets/js/visitors/quick-return.js"></script>
+  <script src="assets/js/visitors/blacklist.js"></script>
+
+  <!-- Employee Scripts -->
+  <script src="assets/js/employees/badge-management.js"></script>
+  <script src="assets/js/employees/badge-print.js"></script>
+  <script src="assets/js/employees/employee-data.js"></script>
+
+  <!-- Card Scripts -->
+  <script src="assets/js/cards/card-management.js"></script>
+  <script src="assets/js/cards/card-selection.js"></script>
+  <script src="assets/js/cards/card-operations.js"></script>
+
+  <!-- User Management Scripts -->
+  <script src="assets/js/users/user-management.js"></script>
+
+  <!-- Reports Scripts -->
+  <script src="assets/js/reports/reports.js"></script>
+
+  <!-- Date/Time Update Function -->
+  <script>
+    function updateDateTime() {
+      const now = new Date();
+      
+      // Update time (HH:MM:SS format)
+      const hours = String(now.getHours()).padStart(2, '0');
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      const seconds = String(now.getSeconds()).padStart(2, '0');
+      const timeString = `${hours}:${minutes}:${seconds}`;
+      
+      const timeElement = document.getElementById('currentTime');
+      if (timeElement) {
+        timeElement.textContent = timeString;
+      }
+      
+      // Update date (Weekday, Month Day, Year format)
+      const options = { 
+        weekday: 'long', 
+        year: 'numeric', 
+        month: 'long', 
+        day: 'numeric' 
+      };
+      const dateString = now.toLocaleDateString('en-US', options);
+      
+      const dateElement = document.getElementById('currentDate');
+      if (dateElement) {
+        dateElement.textContent = dateString;
+      }
+    }
+  </script>
+
+  <!-- Application Initialization -->
+  <script>
+    // Initialize application when DOM is loaded
+    document.addEventListener('DOMContentLoaded', function() {
+      console.log('NTSA Management System - Initializing...');
+      
+      // Load all components
+      const componentsToLoad = [
+        { id: 'navbar-container', path: 'components/navbar.html' },
+        { id: 'sidebar-container', path: 'components/sidebar.html' },
+        { id: 'footer-container', path: 'components/footer.html' },
+        { id: 'role-selection-container', path: 'views/role-selection.html' },
+        { id: 'login-container', path: 'views/login.html' },
+        { id: 'dashboard-container', path: 'views/dashboard.html' },
+        { id: 'visitor-management-container', path: 'views/visitor-management.html' },
+        { id: 'employee-badge-container', path: 'views/employee-badges.html' },
+        { id: 'card-management-container', path: 'views/card-management.html' },
+        { id: 'user-management-container', path: 'views/user-management.html' },
+        { id: 'reports-container', path: 'views/reports.html' },
+        { id: 'modals-container', path: 'modals/all-modals.html' }
+      ];
+      
+      // Load all components
+      Promise.all(
+        componentsToLoad.map(comp => loadComponent(comp.id, comp.path))
+      ).then(() => {
+        console.log('All components loaded');
+        
+        // Initialize app after components are loaded
+        setTimeout(() => {
+          try {
+            // Initialize Bootstrap components
+            if (typeof bootstrap !== 'undefined') {
+              // Initialize tooltips
+              const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+              tooltipTriggerList.map(el => new bootstrap.Tooltip(el));
+              
+              // Initialize popovers
+              const popoverTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="popover"]'));
+              popoverTriggerList.map(el => new bootstrap.Popover(el));
+            }
+            
+            // Start date/time updates
+            updateDateTime();
+            setInterval(updateDateTime, 1000);
+            
+            // Initialize app if function exists
+            if (typeof initializeApp === 'function') {
+              initializeApp();
+            }
+            
+            console.log('NTSA Management System - Ready ✓');
+          } catch (error) {
+            console.error('Initialization error:', error);
+          }
+        }, 500);
+      }).catch(error => {
+        console.error('Error loading components:', error);
+      });
+    });
+    
+    // Global error handler
+    window.addEventListener('error', function(e) {
+      if (!e.filename || (!e.filename.includes('content_script') && 
+          !e.filename.includes('extension') &&
+          !e.filename.includes('chrome-extension://'))) {
+        console.error('Application error:', e.message);
+      }
+    }, true);
+  </script>
+</body>
+</html>

@@ -1,0 +1,109 @@
+<!-- ============================================================= -->
+<!-- ADD CARD MODAL - COMPLETE & FIXED                            -->
+<!-- File: modals/add-card-modal.html                             -->
+<!-- Fully integrated with card-management.js and nuclearModal    -->
+<!-- ============================================================= -->
+
+<div class="modal fade" id="cardModal" tabindex="-1" aria-labelledby="cardModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content shadow-lg border-0">
+
+      <!-- Modal Header -->
+      <div class="modal-header bg-primary text-white">
+        <div>
+          <h5 class="modal-title fw-bold mb-0" id="cardModalLabel">
+            <i class="fas fa-credit-card me-2"></i>Add New Visitor Card
+          </h5>
+          <small class="opacity-75">Register a new card in the system</small>
+        </div>
+        <button type="button" class="btn-close btn-close-white" onclick="window.nuclearModal.hide('cardModal')"
+          aria-label="Close"></button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="modal-body p-4">
+        <form id="addCardForm">
+
+          <!-- Card Number -->
+          <div class="mb-3">
+            <label for="newCardId" class="form-label fw-semibold">
+              <i class="fas fa-hashtag me-1 text-primary"></i>Card Number *
+            </label>
+            <input type="text" class="form-control form-control-lg" id="newCardId"
+              placeholder="Enter card number (e.g., 001, 002...)" maxlength="10" required>
+            <div class="form-text">Use numeric or alphanumeric format (3-10 characters)</div>
+          </div>
+
+          <!-- Card Type -->
+          <div class="mb-3">
+            <label for="newCardType" class="form-label fw-semibold">
+              <i class="fas fa-tags me-1 text-primary"></i>Card Type *
+            </label>
+            <select class="form-select form-select-lg" id="newCardType" required>
+              <option value="">-- Select Card Type --</option>
+              <option value="visitor">Visitor Card</option>
+              <option value="contractor">Contractor Card</option>
+              <option value="temporary">Temporary Access</option>
+              <option value="vip">VIP Card</option>
+            </select>
+          </div>
+
+          <!-- Card Color (Optional) -->
+          <div class="mb-3">
+            <label for="cardColor" class="form-label fw-semibold">
+              <i class="fas fa-palette me-1 text-primary"></i>Card Color (Optional)
+            </label>
+            <select class="form-select" id="cardColor">
+              <option value="">-- Select Color --</option>
+              <option value="blue">Blue</option>
+              <option value="green">Green</option>
+              <option value="yellow">Yellow</option>
+              <option value="red">Red</option>
+              <option value="white">White</option>
+            </select>
+          </div>
+
+          <!-- Status -->
+          <div class="mb-3">
+            <label for="cardStatus" class="form-label fw-semibold">
+              <i class="fas fa-toggle-on me-1 text-primary"></i>Initial Status *
+            </label>
+            <select class="form-select" id="cardStatus" required>
+              <option value="available">Available</option>
+              <option value="maintenance">In Maintenance</option>
+              <option value="damaged">Damaged</option>
+            </select>
+          </div>
+
+          <!-- Notes -->
+          <div class="mb-3">
+            <label for="cardNotes" class="form-label fw-semibold">
+              <i class="fas fa-sticky-note me-1 text-primary"></i>Notes (Optional)
+            </label>
+            <textarea class="form-control" id="cardNotes" rows="3"
+              placeholder="Any additional notes about this card..."></textarea>
+          </div>
+
+          <!-- Alert Area -->
+          <div id="cardAlert" class="alert d-none" role="alert"></div>
+        </form>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="modal-footer border-0">
+        <button type="button" class="btn btn-outline-secondary" onclick="window.nuclearModal.hide('cardModal')">
+          <i class="fas fa-times me-1"></i>Cancel
+        </button>
+
+        <button type="button" class="btn btn-primary btn-lg" id="createCardBtn">
+          <span class="d-flex align-items-center">
+            <span class="spinner-border spinner-border-sm d-none me-2" id="cardSpinner"></span>
+            <i class="fas fa-plus me-2"></i>
+            <span id="cardBtnText">Add Card</span>
+          </span>
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>

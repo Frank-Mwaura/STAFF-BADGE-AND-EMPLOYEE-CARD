@@ -1,0 +1,44 @@
+<!-- views/role-selection.html -->
+<div id="roleSelectionPage" class="role-selection">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-12 text-center mb-5">
+        <h1 class="display-4 text-ntsa-primary mb-3">Welcome to NTSA Access Control System</h1>
+        <p class="lead text-muted">Please select your role to continue</p>
+        <p class="text-muted">Only authorized NTSA personnel can access this system</p>
+      </div>
+    </div>
+    <div class="row justify-content-center">
+      <div class="col-md-4">
+        <button type="button" class="role-card w-100 border-0" data-role="reception" onclick="showLogin('reception')">
+          <div class="icon">
+            <i class="fas fa-users"></i>
+          </div>
+          <h3>Reception</h3>
+          <p>Manage visitor check-ins, issue visitor cards, and handle guest registration</p>
+          <small class="text-muted">Access: Visitor Management, Card Assignment, Activity Reports</small>
+        </button>
+      </div>
+      <div class="col-md-4">
+        <button type="button" class="role-card w-100 border-0" data-role="staff" onclick="showLogin('staff')">
+          <div class="icon">
+            <i class="fas fa-id-card"></i>
+          </div>
+          <h3>Staff Admin</h3>
+          <p>Print employee badges, manage staff cards, view reception activities</p>
+          <small class="text-muted">Access: Employee Cards, Badge Printing, Reception View</small>
+        </button>
+      </div>
+      <div class="col-md-4">
+        <button type="button" class="role-card w-100 border-0" data-role="admin" onclick="showLogin('admin')">
+          <div class="icon">
+            <i class="fas fa-chart-bar"></i>
+          </div>
+          <h3>System Admin</h3>
+          <p>Full system access, comprehensive reports, analytics, and system configuration</p>
+          <small class="text-muted">Access: All Features, Reports, Cross-Role Visibility</small>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

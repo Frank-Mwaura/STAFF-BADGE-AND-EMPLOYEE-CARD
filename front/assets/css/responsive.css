@@ -1,0 +1,276 @@
+/* assets/css/responsive.css - Responsive Design Styles */
+
+/* ===== MOBILE STYLES (768px and below) ===== */
+@media (max-width: 768px) {
+  /* Layout & Navigation */
+  .sidebar {
+    transform: translateX(-100%);
+    z-index: 1050;
+    transition: transform 0.3s ease-in-out;
+    width: 280px;
+  }
+  
+  .sidebar.mobile-open {
+    transform: translateX(0);
+  }
+  
+  .main-content {
+    margin-left: 0;
+    padding: 1rem;
+  }
+  
+  .navbar-brand {
+    font-size: 0.9rem;
+  }
+  
+  /* Cards & Components */
+  .role-card {
+    margin: 10px 0;
+    max-width: 100%;
+  }
+  
+  .card-stack {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 0.75rem;
+  }
+  
+  .dashboard-card {
+    margin-bottom: 15px;
+    padding: 1rem;
+  }
+  
+  /* Forms & Authentication */
+  .login-container {
+    margin: 20px auto;
+    max-width: 100%;
+    padding: 0 15px;
+  }
+  
+  .employee-badge {
+    transform: scale(0.9);
+  }
+  
+  /* Typography */
+  h1 { font-size: 1.75rem; }
+  h2 { font-size: 1.5rem; }
+  h3 { font-size: 1.25rem; }
+  
+  /* Tables */
+  .table-responsive {
+    font-size: 0.875rem;
+  }
+  
+  /* Buttons */
+  .btn {
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+  }
+  
+  /* Modal adjustments */
+  .modal-dialog {
+    margin: 0.5rem;
+  }
+}
+
+/* ===== TABLET STYLES (769px - 1024px) ===== */
+@media (min-width: 769px) and (max-width: 1024px) {
+  .sidebar {
+    width: 240px;
+  }
+  
+  .main-content {
+    margin-left: 240px;
+    padding: 1.5rem;
+  }
+  
+  .card-stack {
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 1rem;
+  }
+  
+  .dashboard-card {
+    padding: 1.5rem;
+  }
+  
+  /* Tablet specific optimizations */
+  .navbar-nav {
+    flex-direction: row;
+    gap: 0.5rem;
+  }
+}
+
+/* ===== DESKTOP STYLES (1025px - 1399px) ===== */
+@media (min-width: 1025px) and (max-width: 1399px) {
+  .main-content {
+    padding: 2rem;
+  }
+  
+  .card-stack {
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  }
+}
+
+/* ===== LARGE SCREEN OPTIMIZATION (1400px and above) ===== */
+@media (min-width: 1400px) {
+  .container {
+    max-width: 1320px;
+  }
+  
+  .dashboard-card {
+    padding: 30px;
+  }
+  
+  .main-content {
+    padding: 2.5rem;
+  }
+  
+  .card-stack {
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1.5rem;
+  }
+}
+
+/* ===== PRINT STYLES ===== */
+@media print {
+  /* Hide non-essential elements */
+  .navbar,
+  .sidebar,
+  .btn,
+  button,
+  .no-print,
+  .action-buttons,
+  .modal,
+  .alert {
+    display: none !important;
+  }
+  
+  /* Layout adjustments */
+  .main-content {
+    margin-left: 0;
+    width: 100%;
+    padding: 0;
+  }
+  
+  /* Card and content styling */
+  .card {
+    box-shadow: none;
+    border: 1px solid #ddd;
+    page-break-inside: avoid;
+  }
+  
+  /* Typography for print */
+  body {
+    font-size: 12pt;
+    line-height: 1.4;
+    color: #000;
+    background: #fff !important;
+  }
+  
+  h1, h2, h3 {
+    color: #000;
+    page-break-after: avoid;
+  }
+  
+  /* Table print optimization */
+  table {
+    page-break-inside: avoid;
+  }
+  
+  thead {
+    display: table-header-group;
+  }
+  
+  tr {
+    page-break-inside: avoid;
+  }
+  
+  /* Link styling for print */
+  a {
+    color: #000;
+    text-decoration: underline;
+  }
+  
+  a[href]:after {
+    content: " (" attr(href) ")";
+    font-size: 10pt;
+    font-weight: normal;
+  }
+}
+
+/* ===== TOUCH DEVICE OPTIMIZATIONS ===== */
+@media (hover: none) and (pointer: coarse) {
+  .btn, 
+  button {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  
+  .sidebar-menu li a {
+    padding: 12px 15px;
+  }
+  
+  /* Improve touch targets */
+  .form-control,
+  .form-select {
+    font-size: 16px; /* Prevents zoom on iOS */
+  }
+}
+
+/* ===== HIGH-DPI/RETINA DISPLAYS ===== */
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+  .logo {
+    background-size: contain;
+    background-repeat: no-repeat;
+  }
+}
+
+/* ===== DARK MODE SUPPORT ===== */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+  }
+}
+
+/* ===== REDUCED MOTION ===== */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  
+  .sidebar {
+    transition: none;
+  }
+}
+
+/* ===== ORIENTATION SPECIFIC ===== */
+@media (max-width: 768px) and (orientation: landscape) {
+  .login-container {
+    max-height: 80vh;
+    overflow-y: auto;
+  }
+  
+  .navbar {
+    padding: 0.5rem 0;
+  }
+}
+
+/* ===== VERY SMALL SCREENS (Optional) ===== */
+@media (max-width: 360px) {
+  .card-stack {
+    grid-template-columns: 1fr;
+  }
+  
+  .navbar-brand {
+    font-size: 0.8rem;
+  }
+  
+  .btn {
+    padding: 0.4rem 0.8rem;
+    font-size: 0.8rem;
+  }
+}

@@ -1,0 +1,233 @@
+<!-- modals/add-user-modal.html - Add User Modal -->
+
+<div class="modal fade" id="userModal" tabindex="-1" aria-labelledby="userModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content shadow-lg border-0">
+      <div class="modal-header bg-primary text-white">
+        <div>
+          <h5 class="modal-title fw-bold mb-0" id="userModalLabel">
+            <i class="fas fa-user-plus me-2"></i>Add New User
+          </h5>
+          <small class="opacity-75">Create a new system user account</small>
+        </div>
+        <button type="button" class="btn-close btn-close-white" onclick="window.nuclearModal.hide('userModal')" aria-label="Close"></button>
+      </div>
+
+      <div class="modal-body p-4">
+        <form id="addUserForm">
+          <!-- Username -->
+          <div class="mb-3">
+            <label for="newUsername" class="form-label fw-semibold">
+              <i class="fas fa-user me-1 text-primary"></i>Username *
+            </label>
+            <input type="text" 
+                   class="form-control" 
+                   id="newUsername" 
+                   placeholder="Enter username"
+                   required>
+          </div>
+
+          <!-- Email -->
+          <div class="mb-3">
+            <label for="newUserEmail" class="form-label fw-semibold">
+              <i class="fas fa-envelope me-1 text-primary"></i>Email Address *
+            </label>
+            <input type="email" 
+                   class="form-control" 
+                   id="newUserEmail" 
+                   placeholder="user@ntsa.go.ke"
+                   required>
+          </div>
+
+          <!-- Role -->
+          <div class="mb-3">
+            <label for="newUserRole" class="form-label fw-semibold">
+              <i class="fas fa-user-tag me-1 text-primary"></i>User Role *
+            </label>
+            <select class="form-select" id="newUserRole" required>
+              <option value="">-- Select Role --</option>
+              <option value="reception">Reception</option>
+              <option value="staff">Staff</option>
+              <option value="admin">Administrator</option>
+            </select>
+            <div class="form-text">Determines user permissions and access level</div>
+          </div>
+
+          <!-- Temporary Password -->
+          <div class="mb-3">
+            <label for="newUserPassword" class="form-label fw-semibold">
+              <i class="fas fa-key me-1 text-primary"></i>Temporary Password *
+            </label>
+            <input type="password" 
+                   class="form-control" 
+                   id="newUserPassword" 
+                   placeholder="Enter temporary password"
+                   minlength="6"
+                   required>
+            <div class="form-text">User will be required to change this on first login</div>
+          </div>
+
+          <!-- Status -->
+          <div class="mb-3">
+            <label for="newUserStatus" class="form-label fw-semibold">
+              <i class="fas fa-toggle-on me-1 text-primary"></i>Account Status
+            </label>
+            <select class="form-select" id="newUserStatus">
+              <option value="active" selected>Active</option>
+              <option value="inactive">Inactive</option>
+            </select>
+          </div>
+
+          <!-- Alert Area -->
+          <div id="userAlert" class="alert d-none" role="alert"></div>
+        </form>
+      </div>
+
+      <div class="modal-footer border-0">
+        <button type="button" class="btn btn-outline-secondary" onclick="window.nuclearModal.hide('userModal')">
+          <i class="fas fa-times me-1"></i>Cancel
+        </button>
+        <button type="button" class="btn btn-primary" id="createUserBtn">
+          <span class="d-flex align-items-center">
+            <span class="spinner-border spinner-border-sm d-none me-2" id="userSpinner"></span>
+            <i class="fas fa-user-plus me-2"></i>
+            <span id="userBtnText">Create User</span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Initialize Add User Modal
+(function() {
+  'use strict';
+  
+  console.log('✅ Add User modal loaded');
+  
+  function initUserModal() {
+    const form = document.getElementById('addUserForm');
+    const createBtn = document.getElementById('createUserBtn');
+    const alert = document.getElementById('userAlert');
+    const spinner = document.getElementById('userSpinner');
+    const btnText = document.getElementById('userBtnText');
+    
+    if (!form || !createBtn) {
+      setTimeout(initUserModal, 100);
+      return;
+    }
+    
+    // Reset form when modal opens
+    window.addEventListener('modalOpened', function(e) {
+      if (e.detail === 'userModal') {
+        resetForm();
+      }
+    });
+    
+    function resetForm() {
+      form.reset();
+      alert.classList.add('d-none');
+      createBtn.disabled = false;
+      btnText.textContent = 'Create User';
+      spinner.classList.add('d-none');
+    }
+    
+    function showAlert(message, type = 'success') {
+      alert.className = `alert alert-${type}`;
+      alert.innerHTML = `<i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-triangle'} me-2"></i>${message}`;
+      alert.classList.remove('d-none');
+    }
+    
+    // Form validation
+    function validateForm() {
+      const username = document.getElementById('newUsername').value.trim();
+      const email = document.getElementById('newUserEmail').value.trim();
+      const role = document.getElementById('newUserRole').value;
+      const password = document.getElementById('newUserPassword').value;
+      
+      if (!username) {
+        showAlert('Please enter a username', 'danger');
+        return false;
+      }
+      
+      if (username.length < 3) {
+        showAlert('Username must be at least 3 characters', 'danger');
+        return false;
+      }
+      
+      if (!email || !email.includes('@')) {
+        showAlert('Please enter a valid email address', 'danger');
+        return false;
+      }
+      
+      if (!role) {
+        showAlert('Please select a user role', 'danger');
+        return false;
+      }
+      
+      if (password.length < 6) {
+        showAlert('Password must be at least 6 characters', 'danger');
+        return false;
+      }
+      
+      return true;
+    }
+    
+    // Create user button
+    createBtn.addEventListener('click', function() {
+      alert.classList.add('d-none');
+      
+      if (!validateForm()) {
+        return;
+      }
+      
+      const userData = {
+        username: document.getElementById('newUsername').value.trim(),
+        email: document.getElementById('newUserEmail').value.trim(),
+        role: document.getElementById('newUserRole').value,
+        password: document.getElementById('newUserPassword').value,
+        status: document.getElementById('newUserStatus').value,
+        dateCreated: new Date().toISOString()
+      };
+      
+      // Show loading
+      spinner.classList.remove('d-none');
+      btnText.textContent = 'Creating...';
+      createBtn.disabled = true;
+      
+      // Simulate API call
+      setTimeout(() => {
+        spinner.classList.add('d-none');
+        btnText.textContent = 'Create User';
+        
+        console.log('✅ User created:', userData);
+        
+        showAlert(`User "${userData.username}" has been successfully created!`, 'success');
+        
+        // Close modal after delay
+        setTimeout(() => {
+          window.nuclearModal.hide('userModal');
+          resetForm();
+        }, 2000);
+      }, 1500);
+    });
+    
+    // Enter key to submit
+    form.addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        createBtn.click();
+      }
+    });
+    
+    console.log('✅ Add User modal initialized');
+  }
+  
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initUserModal);
+  } else {
+    initUserModal();
+  }
+})();
+</script>

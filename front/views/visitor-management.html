@@ -1,0 +1,524 @@
+<!-- views/visitor-management.html -->
+<!-- FINAL VERSION - Complete Visitor Management Section -->
+
+<div id="visitorManagementSection" class="content-section hidden">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0">
+      <i class="fas fa-users me-2"></i>Visitor Management
+    </h2>
+    <div>
+      <button class="btn btn-primary me-2" onclick="openCheckInModal()">
+        <i class="fas fa-plus me-2"></i>Check In Visitor
+      </button>
+      <button class="btn btn-success me-2" onclick="openQuickReturnModal()">
+        <i class="fas fa-undo me-2"></i>Quick Return
+      </button>
+      <button class="btn btn-warning" onclick="openBlacklistModal()">
+        <i class="fas fa-ban me-2"></i>Blacklist Management
+      </button>
+    </div>
+  </div>
+
+  <!-- Visitor Overview Cards -->
+  <div class="row mb-4">
+    <div class="col-md-3">
+      <div class="card shadow-sm border-start border-primary border-4">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <h6 class="text-muted mb-1">Active Visitors</h6>
+              <h3 class="mb-0" id="activeVisitorsCount">0</h3>
+            </div>
+            <div class="text-primary">
+              <i class="fas fa-user-clock fa-2x"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card shadow-sm border-start border-success border-4">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <h6 class="text-muted mb-1">Today's Visitors</h6>
+              <h3 class="mb-0" id="todayVisitorsCount">0</h3>
+            </div>
+            <div class="text-success">
+              <i class="fas fa-calendar-day fa-2x"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card shadow-sm border-start border-warning border-4">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <h6 class="text-muted mb-1">Overdue Returns</h6>
+              <h3 class="mb-0" id="overdueCardsCount">0</h3>
+            </div>
+            <div class="text-warning">
+              <i class="fas fa-exclamation-triangle fa-2x"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card shadow-sm border-start border-danger border-4">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <h6 class="text-muted mb-1">Blacklisted</h6>
+              <h3 class="mb-0" id="blacklistedCount">0</h3>
+            </div>
+            <div class="text-danger">
+              <i class="fas fa-ban fa-2x"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Active Visitors Table -->
+  <div class="card shadow-sm">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+      <h5 class="mb-0">
+        <i class="fas fa-list me-2"></i>Active Visitors
+      </h5>
+      <div class="d-flex gap-2">
+        <div class="input-group" style="width: 350px;">
+          <input 
+            type="text" 
+            class="form-control" 
+            id="visitorSearch" 
+            placeholder="Search by name, ID, or phone..."
+            aria-label="Search visitors">
+          <button class="btn btn-outline-primary" id="searchVisitorBtn" type="button">
+            <i class="fas fa-search"></i>
+          </button>
+        </div>
+        <button class="btn btn-outline-secondary" id="refreshVisitorsBtn" type="button">
+          <i class="fas fa-sync-alt"></i>
+        </button>
+      </div>
+    </div>
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Card #</th>
+              <th>Visitor Name</th>
+              <th>ID Number</th>
+              <th>Phone</th>
+              <th>Visiting</th>
+              <th>Department</th>
+              <th>Check In Time</th>
+              <th>Expected Return</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="activeVisitorsTable">
+            <tr>
+              <td colspan="10" class="text-center text-muted py-5">
+                <div class="spinner-border spinner-border-sm me-2"></div>
+                Loading visitors...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card-footer bg-white text-end">
+      <small class="text-muted">Last updated: <span id="lastUpdatedTime">-</span></small>
+    </div>
+  </div>
+</div>
+
+<script>
+// ====================================================================
+// VISITOR MANAGEMENT FUNCTIONS - FINAL VERSION
+// ====================================================================
+
+let visitorsData = [];
+let filteredVisitors = [];
+
+// =============================================================
+// OPEN MODALS
+// =============================================================
+function openCheckInModal() {
+  if (typeof window.nuclearModal !== 'undefined') {
+    window.nuclearModal.show('checkInModal');
+  } else {
+    console.error('Modal system not available');
+    alert('Modal system not loaded. Please refresh the page.');
+  }
+}
+
+function openQuickReturnModal() {
+  if (typeof window.nuclearModal !== 'undefined') {
+    window.nuclearModal.show('quickReturnModal');
+  } else {
+    alert('Quick return modal not available');
+  }
+}
+
+function openBlacklistModal() {
+  if (typeof window.nuclearModal !== 'undefined') {
+    window.nuclearModal.show('blacklistModal');
+  } else {
+    alert('Blacklist modal not available');
+  }
+}
+
+// =============================================================
+// LOAD ACTIVE VISITORS FROM API
+// =============================================================
+async function loadActiveVisitors() {
+  console.log('📥 Loading active visitors...');
+  
+  const tableBody = document.getElementById('activeVisitorsTable');
+  if (!tableBody) return;
+  
+  try {
+    // Show loading state
+    tableBody.innerHTML = `
+      <tr>
+        <td colspan="10" class="text-center py-4">
+          <div class="spinner-border spinner-border-sm text-primary me-2"></div>
+          Loading active visitors...
+        </td>
+      </tr>
+    `;
+    
+    // Call API
+    if (typeof apiClient === 'undefined') {
+      throw new Error('API client not initialized');
+    }
+    
+    const response = await apiClient.getVisitors('active');
+    
+    if (!response.success) {
+      throw new Error(response.message || 'Failed to load visitors');
+    }
+    
+    visitorsData = response.data || [];
+    filteredVisitors = [...visitorsData];
+    
+    console.log(`✅ Loaded ${visitorsData.length} active visitors`);
+    
+    // Update counts
+    updateVisitorCounts(visitorsData);
+    
+    // Render table
+    renderVisitorsTable(filteredVisitors);
+    
+    // Update last updated time
+    const lastUpdated = document.getElementById('lastUpdatedTime');
+    if (lastUpdated) {
+      lastUpdated.textContent = new Date().toLocaleTimeString();
+    }
+    
+  } catch (error) {
+    console.error('❌ Error loading visitors:', error);
+    tableBody.innerHTML = `
+      <tr>
+        <td colspan="10" class="text-center text-danger py-4">
+          <i class="fas fa-exclamation-triangle me-2"></i>
+          Failed to load visitors: ${error.message}
+          <br><br>
+          <button class="btn btn-sm btn-primary" onclick="loadActiveVisitors()">
+            <i class="fas fa-redo me-1"></i>Retry
+          </button>
+        </td>
+      </tr>
+    `;
+  }
+}
+
+// =============================================================
+// RENDER VISITORS TABLE
+// =============================================================
+function renderVisitorsTable(visitors) {
+  const tableBody = document.getElementById('activeVisitorsTable');
+  if (!tableBody) return;
+  
+  if (visitors.length === 0) {
+    tableBody.innerHTML = `
+      <tr>
+        <td colspan="10" class="text-center text-muted py-5">
+          <i class="fas fa-users fa-3x mb-3 d-block opacity-25"></i>
+          <h5>No active visitors</h5>
+          <p>Check in a new visitor to get started</p>
+        </td>
+      </tr>
+    `;
+    return;
+  }
+  
+  tableBody.innerHTML = visitors.map(visitor => {
+    const checkInTime = new Date(visitor.check_in_time).toLocaleTimeString();
+    const expectedReturn = visitor.expected_return_time 
+      ? new Date(visitor.expected_return_time).toLocaleTimeString()
+      : 'N/A';
+    
+    const isOverdue = visitor.expected_return_time && 
+                      new Date() > new Date(visitor.expected_return_time);
+    
+    const statusBadge = isOverdue 
+      ? '<span class="badge bg-danger">Overdue</span>'
+      : '<span class="badge bg-success">On Time</span>';
+    
+    return `
+      <tr>
+        <td><strong>${visitor.card_id || 'N/A'}</strong></td>
+        <td>${visitor.full_name || 'Unknown'}</td>
+        <td><small>${visitor.id_number || 'N/A'}</small></td>
+        <td><small>${visitor.phone || 'N/A'}</small></td>
+        <td>${visitor.host_name || 'N/A'}</td>
+        <td><small>${visitor.host_department || 'N/A'}</small></td>
+        <td><small>${checkInTime}</small></td>
+        <td><small>${expectedReturn}</small></td>
+        <td>${statusBadge}</td>
+        <td>
+          <div class="btn-group btn-group-sm">
+            <button class="btn btn-outline-primary btn-sm" onclick="viewVisitorDetails('${visitor.id}')" title="View Details">
+              <i class="fas fa-eye"></i>
+            </button>
+            <button class="btn btn-outline-success btn-sm" onclick="checkOutVisitor('${visitor.id}')" title="Check Out">
+              <i class="fas fa-sign-out-alt"></i>
+            </button>
+            <button class="btn btn-outline-warning btn-sm" onclick="extendVisit('${visitor.id}')" title="Extend Visit">
+              <i class="fas fa-clock"></i>
+            </button>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+// =============================================================
+// UPDATE VISITOR COUNTS
+// =============================================================
+function updateVisitorCounts(visitors) {
+  const activeCount = visitors.length;
+  const todayCount = visitors.filter(v => {
+    const checkIn = new Date(v.check_in_time);
+    const today = new Date();
+    return checkIn.toDateString() === today.toDateString();
+  }).length;
+  
+  const overdueCount = visitors.filter(v => {
+    return v.expected_return_time && new Date() > new Date(v.expected_return_time);
+  }).length;
+  
+  const activeEl = document.getElementById('activeVisitorsCount');
+  const todayEl = document.getElementById('todayVisitorsCount');
+  const overdueEl = document.getElementById('overdueCardsCount');
+  
+  if (activeEl) activeEl.textContent = activeCount;
+  if (todayEl) todayEl.textContent = todayCount;
+  if (overdueEl) overdueEl.textContent = overdueCount;
+}
+
+// =============================================================
+// SEARCH VISITORS
+// =============================================================
+function searchVisitors() {
+  const searchInput = document.getElementById('visitorSearch');
+  if (!searchInput) return;
+  
+  const query = searchInput.value.toLowerCase().trim();
+  
+  if (!query) {
+    filteredVisitors = [...visitorsData];
+  } else {
+    filteredVisitors = visitorsData.filter(visitor => {
+      return (
+        (visitor.full_name && visitor.full_name.toLowerCase().includes(query)) ||
+        (visitor.id_number && visitor.id_number.toLowerCase().includes(query)) ||
+        (visitor.phone && visitor.phone.includes(query)) ||
+        (visitor.card_id && visitor.card_id.toString().includes(query))
+      );
+    });
+  }
+  
+  console.log(`🔍 Search "${query}": ${filteredVisitors.length} results`);
+  renderVisitorsTable(filteredVisitors);
+}
+
+// =============================================================
+// VISITOR ACTIONS
+// =============================================================
+function viewVisitorDetails(visitorId) {
+  console.log('👁️ View details for visitor:', visitorId);
+  alert(`View details for visitor ${visitorId}\n\n(Details modal coming soon)`);
+}
+
+async function checkOutVisitor(visitorId) {
+  if (!confirm('Check out this visitor?')) return;
+  
+  try {
+    console.log('✅ Checking out visitor:', visitorId);
+    
+    if (typeof apiClient === 'undefined') {
+      throw new Error('API client not initialized');
+    }
+    
+    const userId = (typeof AppState !== 'undefined' && AppState.currentUser?.id) 
+      ? AppState.currentUser.id 
+      : 'USR001';
+    
+    const response = await apiClient.checkOutVisitor(visitorId, userId, 'good');
+    
+    if (!response.success) {
+      throw new Error(response.message || 'Check-out failed');
+    }
+    
+    alert('✅ Visitor checked out successfully!');
+    
+    // Reload visitors
+    await loadActiveVisitors();
+    
+  } catch (error) {
+    console.error('❌ Check-out error:', error);
+    alert(`❌ Check-out failed: ${error.message}`);
+  }
+}
+
+async function extendVisit(visitorId) {
+  const hours = prompt('Extend visit by how many hours?', '2');
+  if (!hours) return;
+  
+  try {
+    console.log(`⏰ Extending visit for ${visitorId} by ${hours} hours`);
+    
+    if (typeof apiClient === 'undefined') {
+      throw new Error('API client not initialized');
+    }
+    
+    const response = await apiClient.extendVisit(visitorId, parseInt(hours));
+    
+    if (!response.success) {
+      throw new Error(response.message || 'Extend failed');
+    }
+    
+    alert(`✅ Visit extended by ${hours} hours!`);
+    
+    // Reload visitors
+    await loadActiveVisitors();
+    
+  } catch (error) {
+    console.error('❌ Extend error:', error);
+    alert(`❌ Extend failed: ${error.message}`);
+  }
+}
+
+// =============================================================
+// INITIALIZE EVENT LISTENERS
+// =============================================================
+document.addEventListener('DOMContentLoaded', function() {
+  const searchBtn = document.getElementById('searchVisitorBtn');
+  if (searchBtn) {
+    searchBtn.addEventListener('click', searchVisitors);
+  }
+  
+  const searchInput = document.getElementById('visitorSearch');
+  if (searchInput) {
+    searchInput.addEventListener('keyup', function(e) {
+      if (e.key === 'Enter') {
+        searchVisitors();
+      }
+    });
+    
+    // Real-time search
+    searchInput.addEventListener('input', searchVisitors);
+  }
+  
+  const refreshBtn = document.getElementById('refreshVisitorsBtn');
+  if (refreshBtn) {
+    refreshBtn.addEventListener('click', loadActiveVisitors);
+  }
+  
+  console.log('✅ Visitor management initialized');
+});
+
+// =============================================================
+// AUTO-REFRESH
+// =============================================================
+setInterval(() => {
+  const visitorSection = document.getElementById('visitorManagementSection');
+  if (visitorSection && !visitorSection.classList.contains('hidden')) {
+    loadActiveVisitors();
+  }
+}, 30000); // Refresh every 30 seconds
+
+// =============================================================
+// MAKE FUNCTIONS GLOBALLY AVAILABLE
+// =============================================================
+window.loadActiveVisitors = loadActiveVisitors;
+window.openCheckInModal = openCheckInModal;
+window.openQuickReturnModal = openQuickReturnModal;
+window.openBlacklistModal = openBlacklistModal;
+window.viewVisitorDetails = viewVisitorDetails;
+window.checkOutVisitor = checkOutVisitor;
+window.extendVisit = extendVisit;
+
+console.log('✅ Visitor management view loaded');
+</script>
+
+<style>
+.card {
+  transition: transform 0.2s;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+}
+
+.table-responsive {
+  max-height: 600px;
+  overflow-y: auto;
+}
+
+.table thead {
+  position: sticky;
+  top: 0;
+  background-color: #f8f9fa;
+  z-index: 10;
+}
+
+.btn-group-sm .btn {
+  padding: 0.25rem 0.5rem;
+  font-size: 0.875rem;
+}
+
+#visitorSearch {
+  border-right: none;
+}
+
+#searchVisitorBtn {
+  border-left: none;
+}
+
+.content-section {
+  animation: fadeIn 0.3s ease-in;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+</style>

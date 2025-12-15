@@ -1,0 +1,6 @@
+# Ignore node modules in backend and frontend
+back/node_modules/
+front/node_modules/
+
+# Ignore backend environment file
+back/.env

@@ -1,0 +1,590 @@
+/* assets/css/badges.css - Employee Badge Styles */
+
+/* ===== EMPLOYEE BADGE ===== */
+.employee-badge {
+  width: 280px;
+  height: 420px;
+  background: white;
+  border: 2px solid #ddd;
+  border-radius: 15px;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+  position: relative;
+  overflow: hidden;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  transition: all 0.3s ease;
+  animation: badgeAppear 0.5s ease-out;
+}
+
+.employee-badge:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 35px rgba(0,0,0,0.2);
+}
+
+@keyframes badgeAppear {
+  from {
+    opacity: 0;
+    transform: scale(0.9) translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.badge-header {
+  background: linear-gradient(135deg, var(--ntsa-primary), var(--ntsa-secondary));
+  color: white;
+  text-align: center;
+  padding: 12px 8px;
+  position: relative;
+  overflow: hidden;
+}
+
+.badge-header::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent);
+  transform: translateX(-100%);
+  animation: shimmer 3s infinite;
+}
+
+@keyframes shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+.ntsa-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+
+.logo-circle {
+  width: 35px;
+  height: 35px;
+  background: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ntsa-primary);
+  font-weight: bold;
+  font-size: 14px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  transition: transform 0.3s ease;
+}
+
+.ntsa-logo:hover .logo-circle {
+  transform: rotate(360deg);
+}
+
+.organization-name {
+  font-size: 13px;
+  font-weight: bold;
+  line-height: 1.1;
+  margin-bottom: 3px;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+}
+
+.tagline {
+  font-size: 9px;
+  opacity: 0.9;
+  letter-spacing: 0.5px;
+}
+
+.staff-badge {
+  background: rgba(0,0,0,0.2);
+  color: white;
+  text-align: center;
+  padding: 6px;
+  font-size: 16px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  border-top: 1px solid rgba(255,255,255,0.3);
+  border-bottom: 1px solid rgba(255,255,255,0.3);
+  position: relative;
+}
+
+.staff-badge::after {
+  content: '⚡';
+  position: absolute;
+  right: 15px;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+/* ===== EMPLOYEE PHOTO ===== */
+.employee-photo-container {
+  text-align: center;
+  padding: 15px;
+  position: relative;
+}
+
+.employee-photo {
+  width: 100px;
+  height: 120px;
+  border: 3px solid #e9ecef;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 10px;
+  overflow: hidden;
+  position: relative;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.employee-photo:hover {
+  border-color: var(--ntsa-primary);
+  transform: scale(1.05);
+  box-shadow: 0 6px 20px rgba(15, 76, 129, 0.3);
+}
+
+.employee-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 5px;
+  transition: transform 0.3s ease;
+}
+
+.employee-photo:hover img {
+  transform: scale(1.1);
+}
+
+.employee-photo i {
+  font-size: 35px;
+  color: #adb5bd;
+  transition: color 0.3s ease;
+}
+
+.employee-photo:hover i {
+  color: var(--ntsa-primary);
+}
+
+.photo-watermark {
+  position: absolute;
+  bottom: 5px;
+  right: 5px;
+  background: rgba(15, 76, 129, 0.8);
+  color: white;
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-size: 8px;
+  font-weight: 600;
+}
+
+/* ===== EMPLOYEE DETAILS ===== */
+.employee-details {
+  padding: 0 15px;
+  font-size: 12px;
+}
+
+.detail-row {
+  display: flex;
+  margin-bottom: 6px;
+  border-bottom: 1px solid #f8f9fa;
+  padding-bottom: 3px;
+  transition: all 0.2s ease;
+  position: relative;
+}
+
+.detail-row:hover {
+  background: rgba(15, 76, 129, 0.05);
+  border-bottom-color: var(--ntsa-primary);
+  transform: translateX(5px);
+}
+
+.detail-label {
+  font-weight: 600;
+  min-width: 70px;
+  color: #495057;
+  position: relative;
+}
+
+.detail-label::after {
+  content: ':';
+  position: absolute;
+  right: 5px;
+}
+
+.detail-value {
+  flex: 1;
+  color: #212529;
+  font-weight: 500;
+}
+
+.security-clearance {
+  background: linear-gradient(135deg, #28a745, #20c997);
+  color: white;
+  padding: 8px 12px;
+  border-radius: 8px;
+  margin-top: 10px;
+  text-align: center;
+  font-weight: 600;
+  font-size: 11px;
+  box-shadow: 0 2px 8px rgba(40, 167, 69, 0.3);
+  position: relative;
+  overflow: hidden;
+}
+
+.security-clearance::before {
+  content: '🛡️';
+  margin-right: 5px;
+}
+
+.security-clearance::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+  animation: securityShine 3s infinite;
+}
+
+@keyframes securityShine {
+  0% { left: -100%; }
+  100% { left: 100%; }
+}
+
+/* ===== BADGE BACK ===== */
+.badge-back {
+  display: none;
+  height: 100%;
+}
+
+.badge-back-content {
+  padding: 25px 15px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+  position: relative;
+}
+
+.badge-back-content::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: 
+    radial-gradient(circle at 20% 80%, rgba(15, 76, 129, 0.1) 0%, transparent 50%),
+    radial-gradient(circle at 80% 20%, rgba(0, 151, 167, 0.1) 0%, transparent 50%);
+  pointer-events: none;
+}
+
+.signature-section {
+  text-align: center;
+  margin: 25px 0;
+  position: relative;
+}
+
+.signature-line {
+  border-top: 2px solid #495057;
+  width: 180px;
+  margin: 40px auto 8px;
+  position: relative;
+}
+
+.signature-line::before {
+  content: 'Signature';
+  position: absolute;
+  top: -25px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: white;
+  padding: 0 10px;
+  font-size: 10px;
+  color: #6c757d;
+  font-style: italic;
+}
+
+.terms-section {
+  font-size: 10px;
+  text-align: justify;
+  line-height: 1.3;
+  margin: 15px 0;
+  color: #495057;
+  background: white;
+  padding: 12px;
+  border-radius: 6px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  border-left: 3px solid var(--ntsa-primary);
+}
+
+.contact-info {
+  font-size: 9px;
+  text-align: center;
+  color: #6c757d;
+  line-height: 1.2;
+  background: white;
+  padding: 8px;
+  border-radius: 4px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+}
+
+.qr-code {
+  width: 80px;
+  height: 80px;
+  background: white;
+  border: 2px solid #dee2e6;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 15px;
+  font-size: 8px;
+  color: #6c757d;
+  font-weight: 600;
+  position: relative;
+  overflow: hidden;
+}
+
+.qr-code::before {
+  content: 'NTSA QR';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+/* ===== BADGE VARIANTS ===== */
+.badge-visitor {
+  border-color: var(--ntsa-info);
+}
+
+.badge-visitor .badge-header {
+  background: linear-gradient(135deg, var(--ntsa-info), #17a2b8);
+}
+
+.badge-contractor {
+  border-color: var(--ntsa-warning);
+}
+
+.badge-contractor .badge-header {
+  background: linear-gradient(135deg, var(--ntsa-warning), #ffc107);
+}
+
+.badge-security {
+  border-color: var(--ntsa-danger);
+}
+
+.badge-security .badge-header {
+  background: linear-gradient(135deg, var(--ntsa-danger), #dc3545);
+}
+
+/* ===== BADGE FLIP ANIMATION ===== */
+.badge-flip-container {
+  perspective: 1000px;
+  width: 280px;
+  height: 420px;
+}
+
+.badge-flip-container.flipped .badge-front {
+  transform: rotateY(180deg);
+}
+
+.badge-flip-container.flipped .badge-back {
+  transform: rotateY(0deg);
+}
+
+.badge-front,
+.badge-back {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  transition: transform 0.6s ease;
+}
+
+.badge-front {
+  transform: rotateY(0deg);
+}
+
+.badge-back {
+  transform: rotateY(180deg);
+  display: block;
+}
+
+/* ===== PRINT STYLES ===== */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  
+  .print-area,
+  .print-area * {
+    visibility: visible;
+  }
+  
+  .print-area {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+  }
+  
+  .modal-backdrop {
+    display: none !important;
+  }
+  
+  .modal {
+    position: static !important;
+    display: block !important;
+    background: white !important;
+  }
+  
+  .modal-dialog {
+    margin: 0 !important;
+    max-width: none !important;
+    width: auto !important;
+  }
+  
+  .modal-content {
+    border: none !important;
+    box-shadow: none !important;
+  }
+  
+  .modal-header,
+  .modal-footer,
+  .col-md-6:first-child {
+    display: none !important;
+  }
+  
+  .employee-badge {
+    box-shadow: none;
+    border: 2px solid #000;
+    page-break-inside: avoid;
+    margin: 0 auto;
+    animation: none !important;
+    transform: none !important;
+  }
+  
+  .col-md-6:last-child {
+    width: 100% !important;
+    max-width: none !important;
+  }
+  
+  /* Ensure good print quality */
+  .badge-header {
+    background: #0f4c81 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  
+  .security-clearance {
+    background: #28a745 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+
+/* ===== RESPONSIVE BADGE STYLES ===== */
+@media (max-width: 768px) {
+  .employee-badge {
+    width: 250px;
+    height: 380px;
+    transform: scale(0.9);
+  }
+  
+  .badge-flip-container {
+    width: 250px;
+    height: 380px;
+  }
+  
+  .employee-photo {
+    width: 90px;
+    height: 110px;
+  }
+}
+
+@media (max-width: 480px) {
+  .employee-badge {
+    width: 220px;
+    height: 350px;
+    transform: scale(0.85);
+  }
+  
+  .badge-flip-container {
+    width: 220px;
+    height: 350px;
+  }
+  
+  .employee-photo {
+    width: 80px;
+    height: 100px;
+  }
+  
+  .employee-details {
+    font-size: 11px;
+    padding: 0 12px;
+  }
+}
+
+/* ===== ACCESSIBILITY ===== */
+@media (prefers-reduced-motion: reduce) {
+  .employee-badge,
+  .employee-photo,
+  .detail-row,
+  .logo-circle,
+  .badge-front,
+  .badge-back {
+    animation: none;
+    transition: none;
+  }
+  
+  .badge-header::before,
+  .security-clearance::after {
+    animation: none;
+    display: none;
+  }
+}
+
+/* ===== DARK MODE SUPPORT ===== */
+@media (prefers-color-scheme: dark) {
+  .employee-badge {
+    background: #2d3748;
+    border-color: #4a5568;
+    color: #e2e8f0;
+  }
+  
+  .employee-details .detail-label {
+    color: #cbd5e0;
+  }
+  
+  .employee-details .detail-value {
+    color: #e2e8f0;
+  }
+  
+  .employee-photo {
+    background: linear-gradient(135deg, #4a5568, #2d3748);
+    border-color: #4a5568;
+  }
+  
+  .badge-back-content {
+    background: linear-gradient(135deg, #4a5568, #2d3748);
+  }
+  
+  .terms-section,
+  .contact-info {
+    background: #2d3748;
+    color: #e2e8f0;
+  }
+}

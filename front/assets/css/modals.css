@@ -1,0 +1,149 @@
+/* assets/css/modals.css - Modal Specific Styles */
+
+/* ===== MODAL ENHANCEMENTS ===== */
+.modal-header {
+  background: linear-gradient(90deg, var(--ntsa-primary) 0%, var(--ntsa-secondary) 100%);
+  color: white;
+  border-bottom: none;
+  padding: 1.25rem 1.5rem;
+}
+
+.modal-header .btn-close {
+  filter: brightness(0) invert(1);
+  opacity: 0.8;
+  transition: opacity 0.2s ease;
+}
+
+.modal-header .btn-close:hover {
+  opacity: 1;
+  transform: scale(1.1);
+}
+
+.modal-footer {
+  border-top: 1px solid var(--border-color, #dee2e6);
+  padding: 1rem 1.5rem;
+}
+
+/* ===== LOADING OVERLAY ===== */
+.loading-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  border-radius: 8px;
+  backdrop-filter: blur(2px);
+}
+
+.loading-spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid #f3f3f3;
+  border-top: 3px solid var(--ntsa-primary);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* ===== LOGIN STEPS ===== */
+.login-step {
+  animation: slideIn 0.3s ease-out;
+}
+
+.login-step.hidden {
+  display: none;
+}
+
+.step-indicator {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 1.5rem;
+  gap: 0.5rem;
+}
+
+.step-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--gray-400, #ced4da);
+  transition: background-color 0.3s ease;
+}
+
+.step-dot.active {
+  background-color: var(--ntsa-primary);
+  transform: scale(1.2);
+}
+
+/* ===== MODAL ANIMATIONS ===== */
+.modal.fade .modal-dialog {
+  transition: transform 0.3s ease-out, opacity 0.3s ease-out;
+  transform: scale(0.9) translateY(-50px);
+  opacity: 0;
+}
+
+.modal.show .modal-dialog {
+  transform: scale(1) translateY(0);
+  opacity: 1;
+}
+
+/* Backdrop animation */
+.modal-backdrop.fade {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.modal-backdrop.show {
+  opacity: 0.5;
+}
+
+/* ===== RESPONSIVE MODALS ===== */
+@media (max-width: 575.98px) {
+  .modal-dialog {
+    margin: 0.5rem;
+  }
+  
+  .modal-header {
+    padding: 1rem 1.25rem;
+  }
+  
+  .modal-footer {
+    padding: 0.75rem 1.25rem;
+  }
+}
+
+/* ===== ACCESSIBILITY ===== */
+@media (prefers-reduced-motion: reduce) {
+  .modal.fade .modal-dialog,
+  .login-step,
+  .btn-close {
+    transition: none;
+    animation: none;
+  }
+}
+
+.modal:focus {
+  outline: 2px solid var(--ntsa-primary);
+  outline-offset: 2px;
+}
+
+/* ===== SPECIFIC MODAL VARIANTS ===== */
+.modal-success .modal-header {
+  background: linear-gradient(90deg, var(--success, #28a745) 0%, var(--ntsa-secondary) 100%);
+}
+
+.modal-warning .modal-header {
+  background: linear-gradient(90deg, var(--warning, #ffc107) 0%, var(--ntsa-secondary) 100%);
+}
+
+.modal-danger .modal-header {
+  background: linear-gradient(90deg, var(--danger, #dc3545) 0%, var(--ntsa-secondary) 100%);
+}

@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NTSA Badge & Visitor Management System</title>
+
+  <script>
+    (function () {
+      'use strict';
+      console.log('🚀 Loading nuclear extension protection...');
+
+      const nuclearErrorSuppression = function () {
+        const originalError = console.error;
+        console.error = function (...args) {
+          const errorMsg = args.join(' ');
+          if (errorMsg.includes('content_script.js') ||
+            errorMsg.includes('chrome-extension://') ||
+            errorMsg.includes('getElementsByTagName') ||
+            errorMsg.includes('extension')) {
+            return;
+          }
+          originalError.apply(console, args);
+        };
+
+        window.addEventListener('error', function (e) {
+          if (e.filename && (e.filename.includes('content_script') ||
+            e.filename.includes('chrome-extension://'))) {
+            e.preventDefault();
+            e.stopPropagation();
+            return false;
+          }
+        }, true);
+      };
+
+      const createModalSystem = function () {
+        window.nuclearModal = {
+          modalsLoaded: false,
+          pendingModals: new Set(),
+          loadedModalIds: new Set(),
+
+          show: function (modalId) {
+            try {
+              if (!this.modalsLoaded) {
+                console.warn(`⏳ Modal system not ready, queueing: ${modalId}`);
+                this.pendingModals.add(modalId);
+                return false;
+              }
+
+              const modal = document.getElementById(modalId);
+              if (!modal) {
+                console.error('❌ Modal not found:', modalId);
+                console.log('Available modals:', Array.from(this.loadedModalIds).join(', '));
+                alert(`⚠️ Modal "${modalId}" is not loaded yet. Please wait a moment and try again.`);
+                return false;
+              }
+
+              modal.style.display = 'block';
+              modal.classList.add('show');
+
+              const modalContent = modal.querySelector('.modal-dialog');
+              if (modalContent) {
+                modalContent.style.display = 'block';
+              }
+
+              document.body.classList.add('modal-open');
+
+              let backdrop = document.getElementById('nuclear-backdrop');
+              if (!backdrop) {
+                backdrop = document.createElement('div');
+                backdrop.id = 'nuclear-backdrop';
+                backdrop.className = 'modal-backdrop fade show';
+                backdrop.style.cssText = `
+                  position: fixed; top: 0; left: 0; z-index: 1040;
+                  width: 100vw; height: 100vh; background-color: #000; opacity: 0.5;
+                `;
+                backdrop.onclick = () => this.hide(modalId);
+                document.body.appendChild(backdrop);
+              }
+
+              window.dispatchEvent(new CustomEvent('modalOpened', { detail: modalId }));
+              console.log(`✅ Opened modal: ${modalId}`);
+
+              return true;
+            } catch (error) {
+              console.error('Modal error:', error);
+              return false;
+            }
+          },
+
+          hide: function (modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+              modal.style.display = 'none';
+              modal.classList.remove('show');
+            }
+
+            const backdrop = document.getElementById('nuclear-backdrop');
+            if (backdrop) backdrop.remove();
+
+            document.body.classList.remove('modal-open');
+            console.log(`📁 Closed modal: ${modalId}`);
+          },
+
+          registerModal: function (modalId) {
+            this.loadedModalIds.add(modalId);
+            console.log(`✅ Registered modal: ${modalId}`);
+          },
+
+          markAsLoaded: function () {
+            this.modalsLoaded = true;
+            console.log(`✅ Modal system marked as ready. Loaded modals: ${this.loadedModalIds.size}`);
+            console.log('Available modals:', Array.from(this.loadedModalIds).join(', '));
+
+            if (this.pendingModals.size > 0) {
+              console.log(`📂 Processing ${this.pendingModals.size} pending modals`);
+              const pending = Array.from(this.pendingModals);
+              this.pendingModals.clear();
+              pending.forEach(modalId => {
+                setTimeout(() => this.show(modalId), 100);
+              });
+            }
+          }
+        };
+
+        setTimeout(function () {
+          const buttons = document.querySelectorAll('button');
+          buttons.forEach(button => {
+            button.removeAttribute('data-bs-toggle');
+            button.removeAttribute('data-bs-target');
+          });
+        }, 100);
+      };
+
+      nuclearErrorSuppression();
+      createModalSystem();
+      console.log('✅ Nuclear protection active');
+    })();
+  </script>
+
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link href="assets/css/main.css" rel="stylesheet">
+</head>
+
+<body>
+  <div class="main-container">
+    <header class="hidden" id="mainHeader">
+      <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container-fluid">
+          <!-- Logo on the left -->
+          <a class="navbar-brand d-flex align-items-center" href="#" style="gap:10px;">
+            <img src="assets/images/ntsalogo.png" style="height:36px; width:auto; display:inline-block;" />
+          </a>
+
+          <!-- Centered single-line title -->
+          <div class="mx-auto text-center">
+            <span style="font-size:1.25rem; color:white; font-weight:bold;">
+              NTSA Management System – Badge & Visitor
+            </span>
+          </div>
+
+          <!-- User dropdown on the right -->
+          <div class="navbar-nav ms-auto">
+            <div class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle text-white" href="#" id="userDropdown" role="button"
+                data-bs-toggle="dropdown" aria-expanded="false">
+                <i class="fas fa-user-circle me-1"></i>
+                <span id="username">User</span>
+              </a>
+              <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                <li><span class="dropdown-item-text"><small>Role: <span id="userRole">Role</span></small></span></li>
+                <li>
+                  <hr class="dropdown-divider">
+                </li>
+                <li><a class="dropdown-item" href="#" id="logoutBtn"><i class="fas fa-sign-out-alt me-2"></i>Logout</a>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+
+    <div class="page-content">
+      <!-- Role Selection Page -->
+      <div id="roleSelectionPage" class="container role-selection-container" style="padding: 50px 0;">
+        <div class="card shadow-lg" style="max-width: 1000px; margin: 0 auto;">
+          <div class="card-header bg-primary text-white text-center py-4">
+            <div class="d-flex align-items-center justify-content-center" style="gap:12px;">
+              <img src="assets/images/ntsalogo.png" alt="NTSA" class="site-logo" style="height:48px;" />
+              <div>
+                <h2 class="mb-0" style="font-size:1.25rem;">NTSA Visitor System</h2>
+                <p class="mb-0 mt-1 opacity-75" style="font-size:0.9rem;">Kindly select your role to continue</p>
+              </div>
+            </div>
+          </div>
+          <div class="card-body p-5">
+            <div class="row g-4">
+              <div class="col-md-4">
+                <div class="role-card text-center p-4" data-role="reception"
+                  style="cursor: pointer; border: 2px solid #ddd; border-radius: 10px; transition: all 0.3s;">
+                  <div class="role-icon mb-3">
+                    <i class="fas fa-concierge-bell fa-3x text-primary"></i>
+                  </div>
+                  <h4 class="role-title">Reception</h4>
+                  <p class="role-description text-muted">
+                    Manage visitor check-ins, check-outs, and visitor records
+                  </p>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="role-card text-center p-4" data-role="staff"
+                  style="cursor: pointer; border: 2px solid #ddd; border-radius: 10px; transition: all 0.3s;">
+                  <div class="role-icon mb-3">
+                    <i class="fas fa-users-gear fa-3x text-success"></i>
+                  </div>
+                  <h4 class="role-title">Staff</h4>
+                  <p class="role-description text-muted">
+                    Manage employee badges, cards, and system operations
+                  </p>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="role-card text-center p-4" data-role="admin"
+                  style="cursor: pointer; border: 2px solid #ddd; border-radius: 10px; transition: all 0.3s;">
+                  <div class="role-icon mb-3">
+                    <i class="fas fa-user-shield fa-3x text-danger"></i>
+                  </div>
+                  <h4 class="role-title">Administrator</h4>
+                  <p class="role-description text-muted">
+                    Full system access including user management and reports
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Login Page -->
+      <div id="loginPage" class="container login-container hidden" style="padding: 50px 0; max-width: 500px;">
+        <div class="card shadow">
+          <div class="card-header bg-light border-bottom">
+            <h4 class="m-0 text-center">
+              <i class="fas fa-lock me-2"></i>
+              <span id="loginTitle">Login to System</span>
+            </h4>
+            <p id="selectedRoleInfo" class="text-center m-0 mt-2" style="font-size: 0.9rem; color: #666;">
+              <i class="fas fa-check-circle me-1" style="color: #28a745;"></i>
+              <span id="selectedRoleDisplay"></span>
+            </p>
+          </div>
+          <div class="card-body p-4">
+            <form id="loginForm">
+              <div class="mb-3">
+                <label for="loginUsername" class="form-label fw-semibold">Username</label>
+                <input type="text" class="form-control" id="loginUsername" placeholder="Enter your username" required>
+              </div>
+              <div class="mb-3">
+                <label for="password" class="form-label fw-semibold">Password</label>
+                <input type="password" class="form-control" id="password" placeholder="Enter your password" required>
+              </div>
+              <div class="d-grid gap-2">
+                <button type="submit" class="btn btn-primary">Login</button>
+                <button type="button" class="btn btn-outline-secondary" id="backToRoleBtn">
+                  <i class="fas fa-arrow-left me-1"></i>Back to Role Selection
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main App -->
+      <div id="mainApp" class="hidden">
+        <div class="container-fluid">
+          <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-3 col-lg-2 sidebar" id="sidebar"
+              style="padding: 0; background: linear-gradient(180deg, #f5ede4 0%, #e8d7c3 100%);">
+              <div class="sidebar-sticky" style="padding: 20px 0;">
+                <div class="text-center mb-4" style="padding: 0 15px; color: #2c3e50;">
+                  <h5 id="roleTitle" style="font-weight: 700; font-size: 1.1rem; margin: 0;">Dashboard</h5>
+                  <p id="roleDescription" style="font-size: 0.85rem; margin: 5px 0 0 0; opacity: 0.8; color: #2c3e50;">
+                    System Overview</p>
+                </div>
+                <ul class="nav flex-column" id="sidebarMenu" style="gap: 0; padding: 0;"></ul>
+              </div>
+            </div>
+
+            <!-- Main Content -->
+            <main class="col-md-9 col-lg-10 main-content" style="padding: 30px;">
+              <!-- Dashboard Section -->
+              <div id="dashboardSection" class="content-section">
+                <h1 class="h2 mb-4">Dashboard Overview</h1>
+                <div class="row mb-4">
+                  <div class="col-xl-3 col-md-6 mb-4">
+                    <div class="card shadow h-100 py-2" style="border-left: 4px solid #4e73df;">
+                      <div class="card-body">
+                        <div class="text-uppercase mb-1" style="font-size: 12px; font-weight: bold; color: #4e73df;">
+                          Active Visitors</div>
+                        <div class="h5 mb-0 font-weight-bold">12</div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-xl-3 col-md-6 mb-4">
+                    <div class="card shadow h-100 py-2" style="border-left: 4px solid #1cc88a;">
+                      <div class="card-body">
+                        <div class="text-uppercase mb-1" style="font-size: 12px; font-weight: bold; color: #1cc88a;">
+                          Today's Visitors</div>
+                        <div class="h5 mb-0 font-weight-bold">45</div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-xl-3 col-md-6 mb-4">
+                    <div class="card shadow h-100 py-2" style="border-left: 4px solid #36b9cc;">
+                      <div class="card-body">
+                        <div class="text-uppercase mb-1" style="font-size: 12px; font-weight: bold; color: #36b9cc;">
+                          Available Cards</div>
+                        <div class="h5 mb-0 font-weight-bold">23</div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-xl-3 col-md-6 mb-4">
+                    <div class="card shadow h-100 py-2" style="border-left: 4px solid #f6c23e;">
+                      <div class="card-body">
+                        <div class="text-uppercase mb-1" style="font-size: 12px; font-weight: bold; color: #f6c23e;">
+                          Blacklisted</div>
+                        <div class="h5 mb-0 font-weight-bold">3</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Visitor Management Section -->
+              <div id="visitorManagementSection" class="content-section hidden">
+                <div
+                  style="padding: 15px 0; border-bottom: 2px solid #dee2e6; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+                  <h1 class="h2 mb-0">Visitor Management</h1>
+                  <div id="visitorActionButtons" style="display: flex; gap: 10px; flex-wrap: wrap;"></div>
+                </div>
+                <div class="card shadow" style="margin-top: 20px;">
+                  <div class="card-body">
+                    <table class="table table-hover">
+                      <thead class="table-light">
+                        <tr>
+                          <th>Name</th>
+                          <th>Phone</th>
+                          <th>Host</th>
+                          <th>Card Number</th>
+                          <th>Check-in Time</th>
+                          <th>Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody id="activeVisitorsTableBody">
+                        <tr>
+                          <td colspan="6" class="text-center py-4 text-muted">
+                            <i class="fas fa-users fa-2x mb-2 d-block"></i>
+                            No active visitors
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Employee Badge Section -->
+              <div id="employeeBadgeSection" class="content-section hidden">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                  <h1 class="h2">Employee Badge Management</h1>
+                  <button class="btn btn-primary" onclick="window.nuclearModal.show('employeeModal')">
+                    <i class="fas fa-plus me-1"></i>Add Employee
+                  </button>
+                </div>
+                <div class="card shadow">
+                  <div class="card-body">
+                    <table class="table table-hover">
+                      <thead>
+                        <tr>
+                          <th>Employee ID</th>
+                          <th>Name</th>
+                          <th>Department</th>
+                          <th>Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td colspan="4" class="text-center py-4 text-muted">
+                            <i class="fas fa-id-card fa-2x mb-2 d-block"></i>
+                            No employee records
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Card Management Section -->
+              <div id="cardManagementSection" class="content-section hidden">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                  <h1 class="h2">Card Management</h1>
+                  <button class="btn btn-primary" onclick="window.nuclearModal.show('cardModal')">
+                    <i class="fas fa-plus me-1"></i>Add Card Number
+                  </button>
+                </div>
+
+                <div class="card shadow">
+                  <div class="card-body">
+                    <div class="table-responsive">
+                      <table class="table table-striped table-hover align-middle">
+                        <thead class="table-success">
+                          <tr>
+                            <th>#</th>
+                            <th>Card Number</th>
+                            <th>Type</th>
+                            <th>Color</th>
+                            <th>Status</th>
+                            <th>Current Holder</th>
+                            <th>Check-in Time</th>
+                            <th>Notes</th>
+                            <th>Actions</th>
+                          </tr>
+                        </thead>
+                        <tbody id="cardInventoryTableBody">
+                          <!-- Loading state -->
+                          <tr id="cardLoadingRow">
+                            <td colspan="9" class="text-center py-4">
+                              <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                              </div>
+                              <p class="mt-2 text-muted">Loading card inventory...</p>
+                            </td>
+                          </tr>
+                          <!-- Empty state -->
+                          <tr id="cardEmptyRow" class="d-none">
+                            <td colspan="9" class="text-center py-5 text-muted">
+                              <i class="fas fa-credit-card fa-3x mb-3 opacity-50"></i>
+                              <h5>No cards in inventory yet</h5>
+                              <p class="mb-0">Add cards using the button above to see them here.</p>
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+
+                    <!-- Error state -->
+                    <div id="cardInventoryError" class="alert alert-danger mt-3 d-none" role="alert">
+                      <i class="fas fa-exclamation-triangle me-2"></i>
+                      <strong>Failed to load cards:</strong> <span id="cardErrorMessage"></span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- User Management Section -->
+              <div id="userManagementSection" class="content-section hidden">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                  <h1 class="h2">User Management</h1>
+                  <button class="btn btn-primary" onclick="window.nuclearModal.show('userModal')">
+                    <i class="fas fa-plus me-1"></i>Add User
+                  </button>
+                </div>
+                <div class="card shadow">
+                  <div class="card-body">
+                    <table class="table table-hover">
+                      <thead>
+                        <tr>
+                          <th>Username</th>
+                          <th>Role</th>
+                          <th>Status</th>
+                          <th>Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td colspan="4" class="text-center py-4 text-muted">
+                            <i class="fas fa-users fa-2x mb-2 d-block"></i>
+                            No users found
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Reports Section -->
+              <div id="reportsSection" class="content-section hidden">
+                <h1 class="h2 mb-4">Reports & Analytics</h1>
+                <div class="card shadow">
+                  <div class="card-body text-center py-5">
+                    <i class="fas fa-chart-bar fa-3x text-muted mb-3"></i>
+                    <h4 class="text-muted">Reports Dashboard</h4>
+                  </div>
+                </div>
+              </div>
+            </main>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="footer hidden" id="mainFooter"
+      style="background: #f8f9fa; padding: 20px; text-align: center; border-top: 1px solid #dee2e6;">
+      <div class="footer-content" style="align-items:center;">
+        <div class="footer-logo">
+          <img src="assets/images/ntsalogo.png" alt="NTSA Logo" />
+        </div>
+        <div class="footer-info">
+          <span id="currentTime"></span> | <span id="currentDate"></span>
+        </div>
+        <div class="footer-version">Version 1.0.0</div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+  <script src="assets/js/core/config-directorate.js"></script>
+  <script src="assets/js/core/config.js"></script>
+  <script src="assets/js/visitors/checkin.js"></script>
+  <script src="assets/js/cards/card-management.js"></script>
+  <script src="assets/js/cards/card-selection.js"></script>
+  <script src="assets/js/cards/card-operations.js"></script>
+  <script src="assets/js/main.js"></script>
+  <script src="assets/js/auth/auth.js"></script>
+  <script src="assets/js/auth/login.js"></script>
+  <script src="assets/js/core/api-client.js"></script>
+  <script src="assets/js/visitors/manage-visitors.js"></script>
+  <script src="assets/js/visitors/quick-return.js"></script>
+  <script src="assets/js/visitors/blacklist.js"></script>
+  <script src="assets/js/visitors/blacklist-form.js"></script>
+  <script src="assets/js/cards/card-inventory.js"></script>
+  <script src="modals/add-card-modal.js"></script>
+  <script src="assets/js/ui/modals.js"></script>
+  <script src="assets/js/ui/sidebar.js"></script>
+  <script src="assets/js/ui/role-selection.js"></script>
+  <script src="assets/js/ui/login.js"></script>
+  <script>
+    const rolePermissions = {
+      reception: {
+        name: 'Reception',
+        description: 'Visitor Management System',
+        menuItems: [
+          { id: 'dashboardSection', icon: 'fas fa-tachometer-alt', label: 'Dashboard' },
+          { id: 'visitorManagementSection', icon: 'fas fa-users', label: 'Visitor Management' }
+        ],
+        actions: [
+          { modalId: 'checkInModal', icon: 'fas fa-user-plus', label: 'Check-in Visitor', color: 'btn-primary' },
+          { modalId: 'quickReturnModal', icon: 'fas fa-sign-out-alt', label: 'Quick Return', color: 'btn-warning' },
+          { modalId: 'blacklistModal', icon: 'fas fa-ban', label: 'Blacklist', color: 'btn-danger' }
+        ]
+      },
+      staff: {
+        name: 'Staff',
+        description: 'Employee and Card Management',
+        menuItems: [
+          { id: 'dashboardSection', icon: 'fas fa-tachometer-alt', label: 'Dashboard' },
+          { id: 'employeeBadgeSection', icon: 'fas fa-id-card', label: 'Employee Badges' },
+          { id: 'cardManagementSection', icon: 'fas fa-credit-card', label: 'Card Management' }
+        ],
+        actions: []
+      },
+      admin: {
+        name: 'Administrator',
+        description: 'Full System Access',
+        menuItems: [
+          { id: 'dashboardSection', icon: 'fas fa-tachometer-alt', label: 'Dashboard' },
+          { id: 'visitorManagementSection', icon: 'fas fa-users', label: 'Visitor Management' },
+          { id: 'employeeBadgeSection', icon: 'fas fa-id-card', label: 'Employee Badges' },
+          { id: 'cardManagementSection', icon: 'fas fa-credit-card', label: 'Card Management' },
+          { id: 'userManagementSection', icon: 'fas fa-user-cog', label: 'User Management' },
+          { id: 'reportsSection', icon: 'fas fa-chart-bar', label: 'Reports' }
+        ],
+        actions: [
+          { modalId: 'checkInModal', icon: 'fas fa-user-plus', label: 'Check-in Visitor', color: 'btn-primary' },
+          { modalId: 'quickReturnModal', icon: 'fas fa-sign-out-alt', label: 'Quick Return', color: 'btn-warning' },
+          { modalId: 'blacklistModal', icon: 'fas fa-ban', label: 'Blacklist', color: 'btn-danger' }
+        ]
+      }
+    };
+
+    let currentUserRole = null;
+
+    async function loadModals() {
+      console.log('🚀 Loading modals from project structure...');
+
+      const modalFiles = [
+        { file: 'modals/checkin-modal.html', id: 'checkInModal' },
+        { file: 'modals/quick-return-modal.html', id: 'quickReturnModal' },
+        { file: 'modals/blacklist-modal.html', id: 'blacklistModal' },
+        { file: 'modals/employee-badge-modal.html', id: 'employeeModal' },
+        { file: 'modals/add-card-modal.html', id: 'cardModal' },
+        { file: 'modals/add-user-modal.html', id: 'userModal' }
+      ];
+
+      // Ensure modals container exists
+      let container = document.getElementById('modalsContainer');
+      if (!container) {
+        container = document.createElement('div');
+        container.id = 'modalsContainer';
+        document.body.insertBefore(container, document.body.firstChild);
+        console.log('✅ Created modalsContainer');
+      }
+
+      let loadedCount = 0;
+
+      for (const { file, id } of modalFiles) {
+        try {
+          console.log(`📁 Loading: ${file}`);
+
+          const response = await fetch(file);
+
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+
+          const html = await response.text();
+
+          // Parse and inject modal
+          const tempDiv = document.createElement('div');
+          tempDiv.innerHTML = html;
+
+          const modalElement = tempDiv.querySelector('.modal') || tempDiv.firstElementChild;
+          if (modalElement) {
+            modalElement.id = id;
+            container.appendChild(modalElement);
+            window.nuclearModal.registerModal(id);
+            loadedCount++;
+            console.log(`✅ Loaded: ${id}`);
+          }
+
+        } catch (error) {
+          console.error(`❌ Failed: ${file}`, error.message);
+          createEmergencyModal(id, `Emergency: ${id}`);
+          loadedCount++;
+        }
+
+        await new Promise(resolve => setTimeout(resolve, 100));
+      }
+
+      console.log(`🎉 Modal loading complete: ${loadedCount}/6 loaded`);
+      window.nuclearModal.markAsLoaded();
+
+      // Re-initialize modal-specific scripts after dynamic injection
+      if (typeof initializeCheckin === 'function') {
+        console.log('Re-initializing check-in module after modal load');
+        initializeCheckin();
+      }
+
+      if (typeof window.initializeQuickReturn === 'function') {
+        console.log('Re-initializing Quick Return module after modal load');
+        window.initializeQuickReturn();
+      }
+    }
+
+    function createEmergencyModal(id, title) {
+      const container = document.getElementById('modalsContainer');
+      const modal = document.createElement('div');
+      modal.className = 'modal fade';
+      modal.id = id;
+      modal.innerHTML = `
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header bg-warning">
+          <h5 class="modal-title">${title}</h5>
+          <button type="button" class="btn-close" onclick="window.nuclearModal.hide('${id}')"></button>
+        </div>
+        <div class="modal-body">
+          <div class="alert alert-warning">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            Modal file could not be loaded
+          </div>
+          <p><strong>File:</strong> modals/${id.toLowerCase().replace('modal', '')}-modal.html</p>
+          <p>This is an emergency fallback modal.</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-primary" onclick="alert('${id} fallback working!')">Test</button>
+          <button type="button" class="btn btn-secondary" onclick="window.nuclearModal.hide('${id}')">Close</button>
+        </div>
+      </div>
+    </div>
+  `;
+      container.appendChild(modal);
+      window.nuclearModal.registerModal(id);
+    }
+
+    function showSection(sectionId) {
+      // Hide all content sections
+      document.querySelectorAll('.content-section').forEach(section => {
+        section.classList.add('hidden');
+      });
+
+      // Show the selected section
+      const section = document.getElementById(sectionId);
+      if (section) {
+        section.classList.remove('hidden');
+      }
+
+      // Update sidebar active menu styling
+      document.querySelectorAll('.nav-link').forEach(link => {
+        link.style.color = '#555';
+        link.style.fontWeight = 'normal';
+        link.style.backgroundColor = 'transparent';
+        link.style.borderLeftColor = 'transparent';
+        link.style.borderLeftWidth = '';
+        link.style.transform = 'translateX(0)';
+        link.classList.remove('active');
+      });
+
+      const activeLink = document.querySelector(`[data-section="${sectionId}"]`);
+      if (activeLink) {
+        activeLink.style.color = '#0d6efd';
+        activeLink.style.fontWeight = 'bold';
+        activeLink.style.backgroundColor = '#e7f1ff';
+        activeLink.style.borderLeftColor = '#0d6efd';
+        activeLink.style.borderLeftWidth = '4px';
+        activeLink.style.transform = 'translateX(5px)';
+        activeLink.classList.add('active');
+      }
+
+      // Populate action buttons for Visitor Management section (reception/admin)
+      const actionButtonsContainer = document.getElementById('visitorActionButtons');
+      if (actionButtonsContainer && sectionId === 'visitorManagementSection' && window.currentActions) {
+        actionButtonsContainer.innerHTML = '';
+        window.currentActions.forEach(action => {
+          const button = document.createElement('button');
+          button.className = `btn ${action.color}`;
+          button.style.cssText = 'white-space: nowrap; padding: 8px 16px; font-size: 0.95rem;';
+          button.onclick = () => window.nuclearModal.show(action.modalId);
+          button.innerHTML = `<i class="${action.icon} me-2"></i>${action.label}`;
+          actionButtonsContainer.appendChild(button);
+        });
+      }
+
+      // === CARD MANAGEMENT SECTION: Just trigger data load ===
+      if (sectionId === 'cardManagementSection') {
+        // The table is already in the DOM (static HTML), so we only need to load the data
+        if (window.CardInventory && typeof window.CardInventory.load === 'function') {
+          window.CardInventory.load();
+        }
+      }
+
+      // Dispatch custom event so other modules can react (e.g. future visitor refresh, etc.)
+      window.dispatchEvent(new CustomEvent('sectionShown', { detail: sectionId }));
+    }
+
+    function setupRoleBasedMenu(role) {
+      const sidebarMenu = document.getElementById('sidebarMenu');
+      sidebarMenu.innerHTML = '';
+
+      const roleConfig = rolePermissions[role];
+      const menuItems = roleConfig.menuItems;
+      const actions = roleConfig.actions || [];
+
+      // Update sidebar role title and description
+      document.getElementById('roleTitle').textContent = roleConfig.name;
+      document.getElementById('roleDescription').textContent = roleConfig.description;
+
+      // Add menu items
+      menuItems.forEach(item => {
+        const li = document.createElement('li');
+        li.className = 'nav-item';
+        li.style.cssText = 'list-style: none;';
+
+        const a = document.createElement('a');
+        a.href = '#';
+        a.className = 'nav-link';
+        a.style.cssText = `
+          padding: 14px 16px; 
+          color: #333; 
+          font-weight: 500; 
+          font-size: 0.95rem;
+          border-radius: 8px;
+          transition: all 0.3s ease;
+          border-left: 4px solid transparent;
+          margin-bottom: 8px;
+          display: block;
+        `;
+
+        a.setAttribute('data-section', item.id);
+        a.onmouseover = function () {
+          if (!this.classList.contains('active')) {
+            this.style.backgroundColor = '#e8d7c3';
+            this.style.borderLeftColor = '#2c3e50';
+          }
+        };
+        a.onmouseout = function () {
+          if (!this.classList.contains('active')) {
+            this.style.backgroundColor = 'transparent';
+            this.style.borderLeftColor = 'transparent';
+            this.style.transform = 'translateX(0)';
+          }
+        };
+        a.onclick = function (e) {
+          e.preventDefault();
+          showSection(item.id);
+        };
+
+        a.innerHTML = `<i class="${item.icon} me-2" style="width: 18px; text-align: center;"></i><span>${item.label}</span>`;
+
+        li.appendChild(a);
+        sidebarMenu.appendChild(li);
+      });
+
+      // Store actions globally for use in page headers
+      window.currentActions = actions;
+
+      if (menuItems.length > 0) {
+        const firstLink = sidebarMenu.querySelector('.nav-link');
+        if (firstLink) {
+          firstLink.classList.add('active');
+          firstLink.style.backgroundColor = '#d4a574';
+          firstLink.style.color = '#2c3e50';
+          firstLink.style.fontWeight = 'bold';
+          firstLink.style.borderLeftColor = '#2c3e50';
+          firstLink.style.borderLeftWidth = '4px';
+          firstLink.style.transform = 'translateX(5px)';
+          showSection(menuItems[0].id);
+        }
+      }
+    }
+
+    function updateDateTime() {
+      const now = new Date();
+      const timeEl = document.getElementById('currentTime');
+      const dateEl = document.getElementById('currentDate');
+
+      if (timeEl) timeEl.textContent = now.toLocaleTimeString();
+      if (dateEl) dateEl.textContent = now.toLocaleDateString();
+    }
+
+    // Initialize everything AFTER DOM loads
+    document.addEventListener('DOMContentLoaded', async function () {
+      console.log('🚀 NTSA System Initializing...');
+      console.log('📋 Available Roles:', Object.keys(rolePermissions).join(', '));
+
+      // STEP 1: Load all modals FIRST
+      await loadModals();
+
+      // STEP 2: Check if there's an active session from previous page load
+      const savedSession = sessionStorage.getItem('userSession');
+      if (savedSession) {
+        try {
+          const session = JSON.parse(savedSession);
+          console.log('✅ Restoring full session for:', session.username);
+          console.log('👤 Role:', session.role);
+
+          currentUserRole = session.role;
+
+          // Validate role exists
+          if (!rolePermissions[currentUserRole]) {
+            throw new Error(`Invalid role: ${currentUserRole}`);
+          }
+
+          // Restore UI - show dashboard
+          document.getElementById('roleSelectionPage').classList.add('hidden');
+          document.getElementById('loginPage').classList.add('hidden');
+          document.getElementById('mainApp').classList.remove('hidden');
+          document.getElementById('mainHeader').classList.remove('hidden');
+          document.getElementById('mainFooter').classList.remove('hidden');
+
+          setupRoleBasedMenu(currentUserRole);
+
+          document.getElementById('username').textContent = session.username;
+          document.getElementById('userRole').textContent = rolePermissions[currentUserRole].name;
+          document.getElementById('roleTitle').textContent = `${rolePermissions[currentUserRole].name} Dashboard`;
+          document.getElementById('roleDescription').textContent = rolePermissions[currentUserRole].description;
+
+          console.log(`✅ Session restored: ${session.username} as ${rolePermissions[currentUserRole].name}`);
+          console.log('📊 Menu Items:', rolePermissions[currentUserRole].menuItems.length);
+          console.log('⚡ Actions:', rolePermissions[currentUserRole].actions.length);
+
+          // Setup event listeners for logged-in state
+          setupLogoutListener();
+          setupEscapeKeyListener();
+          setupTimeUpdater();
+
+          return;
+        } catch (error) {
+          console.error('❌ Error restoring session:', error);
+          sessionStorage.removeItem('userSession');
+        }
+      }
+
+      // STEP 3: Check if there's a selected role in session (user was on login page)
+      const savedRole = sessionStorage.getItem('selectedRole');
+      if (savedRole) {
+        try {
+          currentUserRole = savedRole;
+
+          // Validate role exists
+          if (!rolePermissions[currentUserRole]) {
+            throw new Error(`Invalid role: ${currentUserRole}`);
+          }
+
+          console.log('✅ Restoring role selection:', currentUserRole);
+          console.log('📋 Role Name:', rolePermissions[currentUserRole].name);
+
+          document.getElementById('roleSelectionPage').classList.add('hidden');
+          document.getElementById('loginPage').classList.remove('hidden');
+          document.getElementById('mainApp').classList.add('hidden');
+          document.getElementById('mainHeader').classList.add('hidden');
+          document.getElementById('mainFooter').classList.add('hidden');
+
+          document.getElementById('loginTitle').textContent = `Login as ${rolePermissions[currentUserRole].name}`;
+          document.getElementById('selectedRoleDisplay').textContent = `Selected Role: ${rolePermissions[currentUserRole].name}`;
+          document.getElementById('loginUsername').focus();
+
+          console.log(`✅ Role restored: ${currentUserRole}`);
+
+          // Setup event listeners for login state
+          setupRoleCardListeners();
+          setupBackToRoleListener();
+          // setupLoginFormListener();
+          setupEscapeKeyListener();
+          setupTimeUpdater();
+
+          return;
+        } catch (error) {
+          console.error('❌ Error restoring role:', error);
+          sessionStorage.removeItem('selectedRole');
+        }
+      }
+
+      // STEP 4: Default state - Show role selection
+      console.log('📋 Showing role selection page');
+      console.log('🎯 User can select from:', Object.values(rolePermissions).map(r => r.name).join(', '));
+      setupRoleCardListeners();
+      setupEscapeKeyListener();
+      setupTimeUpdater();
+    });
+
+    // Helper function to setup role card listeners
+    function setupRoleCardListeners() {
+      document.querySelectorAll('.role-card').forEach(card => {
+        card.addEventListener('click', function () {
+          const role = this.getAttribute('data-role');
+          currentUserRole = role;
+
+          // Save selected role to sessionStorage
+          sessionStorage.setItem('selectedRole', role);
+          console.log('💾 Role selection saved:', role);
+
+          document.getElementById('roleSelectionPage').classList.add('hidden');
+          document.getElementById('loginPage').classList.remove('hidden');
+          document.getElementById('loginTitle').textContent = `Login as ${rolePermissions[role].name}`;
+          document.getElementById('selectedRoleDisplay').textContent = `Selected Role: ${rolePermissions[role].name}`;
+          document.getElementById('loginUsername').focus();
+
+          setupBackToRoleListener();
+          // setupLoginFormListener();
+        });
+
+        card.addEventListener('mouseenter', function () {
+          this.style.transform = 'scale(1.05)';
+          this.style.borderColor = '#0d6efd';
+        });
+
+        card.addEventListener('mouseleave', function () {
+          this.style.transform = 'scale(1)';
+          this.style.borderColor = '#ddd';
+        });
+      });
+    }
+
+    // Helper function to setup back to role button
+    function setupBackToRoleListener() {
+      const backBtn = document.getElementById('backToRoleBtn');
+      if (backBtn && !backBtn.hasAttribute('data-listener-attached')) {
+        backBtn.setAttribute('data-listener-attached', 'true');
+        backBtn.addEventListener('click', function () {
+          document.getElementById('loginPage').classList.add('hidden');
+          document.getElementById('roleSelectionPage').classList.remove('hidden');
+          document.getElementById('loginForm').reset();
+          document.getElementById('selectedRoleDisplay').textContent = '';
+          currentUserRole = null;
+          sessionStorage.removeItem('selectedRole');
+          console.log('🔄 Cleared role selection');
+          setupRoleCardListeners();
+        });
+      }
+    }
+
+    // Helper function to setup login form
+    // function setupLoginFormListener() {
+    //   const form = document.getElementById('loginForm');
+    //   if (form && !form.hasAttribute('data-listener-attached')) {
+    //     form.setAttribute('data-listener-attached', 'true');
+    //     form.addEventListener('submit', function (e) {
+    //       e.preventDefault();
+
+    //       const username = document.getElementById('loginUsername').value;
+    //       const password = document.getElementById('password').value;
+
+    //       // Simple role-based credential validation
+    //       const validCredentials = {
+    //         reception: { users: ['reception', 'recv'], role: 'reception' },
+    //         staff: { users: ['staff', 'staffuser'], role: 'staff' },
+    //         admin: { users: ['admin', 'administrator'], role: 'admin' }
+    //       };
+
+    //       const selectedRoleConfig = validCredentials[currentUserRole];
+
+    //       if (!selectedRoleConfig || !selectedRoleConfig.users.includes(username.toLowerCase())) {
+    //         alert(`⚠️ Access Denied!\n\nYou selected the ${rolePermissions[currentUserRole].name} role.\nOnly ${rolePermissions[currentUserRole].name} users can login with this role.\n\nValid usernames for ${rolePermissions[currentUserRole].name}:\n• ${selectedRoleConfig.users.join('\n• ')}`);
+    //         document.getElementById('loginUsername').focus();
+    //         return;
+    //       }
+
+    //       // Save session to sessionStorage
+    //       const userSession = {
+    //         username: username,
+    //         role: currentUserRole,
+    //         loginTime: new Date().toISOString()
+    //       };
+    //       sessionStorage.setItem('userSession', JSON.stringify(userSession));
+    //       sessionStorage.removeItem('selectedRole');
+    //       console.log('💾 Session saved:', userSession);
+
+    //       document.getElementById('loginPage').classList.add('hidden');
+    //       document.getElementById('mainApp').classList.remove('hidden');
+    //       document.getElementById('mainHeader').classList.remove('hidden');
+    //       document.getElementById('mainFooter').classList.remove('hidden');
+
+    //       setupRoleBasedMenu(currentUserRole);
+
+    //       document.getElementById('username').textContent = username;
+    //       document.getElementById('userRole').textContent = rolePermissions[currentUserRole].name;
+    //       document.getElementById('roleTitle').textContent = `${rolePermissions[currentUserRole].name} Dashboard`;
+    //       document.getElementById('roleDescription').textContent = rolePermissions[currentUserRole].description;
+
+    //       console.log(`✅ Logged in as ${rolePermissions[currentUserRole].name}: ${username}`);
+
+    //       setupLogoutListener();
+    //     });
+    //   }
+    // }
+
+    // Helper function to setup logout
+    function setupLogoutListener() {
+      const logoutBtn = document.getElementById('logoutBtn');
+      if (logoutBtn && !logoutBtn.hasAttribute('data-listener-attached')) {
+        logoutBtn.setAttribute('data-listener-attached', 'true');
+        logoutBtn.addEventListener('click', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+
+          console.log('🔐 Logout button clicked');
+
+          // Clear session storage on logout
+          sessionStorage.removeItem('userSession');
+          sessionStorage.removeItem('selectedRole');
+          console.log('🔑 Session cleared on logout');
+
+          // Hide open modals and backdrop
+          const backdrop = document.getElementById('nuclear-backdrop');
+          if (backdrop) {
+            backdrop.remove();
+            console.log('🎭 Backdrop removed');
+          }
+
+          document.querySelectorAll('.modal').forEach(modal => {
+            modal.style.display = 'none';
+            modal.classList.remove('show');
+          });
+
+          document.body.classList.remove('modal-open');
+
+          // Hide all sections
+          document.querySelectorAll('.content-section').forEach(section => {
+            section.classList.add('hidden');
+          });
+
+          // Hide app views and show role selection
+          document.getElementById('mainApp').classList.add('hidden');
+          document.getElementById('mainHeader').classList.add('hidden');
+          document.getElementById('mainFooter').classList.add('hidden');
+          document.getElementById('roleSelectionPage').classList.remove('hidden');
+
+          // Reset login form and role
+          document.getElementById('loginForm').reset();
+          document.getElementById('loginUsername').value = '';
+          document.getElementById('password').value = '';
+          document.getElementById('selectedRoleDisplay').textContent = '';
+          currentUserRole = null;
+          window.currentActions = [];
+
+          // Clear sidebar menu
+          document.getElementById('sidebarMenu').innerHTML = '';
+
+          // Close dropdown menu if open
+          const userDropdown = document.getElementById('userDropdown');
+          if (userDropdown) {
+            const dropdownInstance = bootstrap.Dropdown.getInstance(userDropdown);
+            if (dropdownInstance) {
+              dropdownInstance.hide();
+            }
+          }
+
+          console.log('✅ Logout completed successfully');
+
+          // Re-attach role card listeners for fresh start
+          setupRoleCardListeners();
+        });
+      }
+    }
+
+    // Helper function to setup escape key listener
+    function setupEscapeKeyListener() {
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          const backdrop = document.getElementById('nuclear-backdrop');
+          if (backdrop) {
+            const openModal = document.querySelector('.modal.show');
+            if (openModal) {
+              window.nuclearModal.hide(openModal.id);
+            }
+          }
+        }
+      }, { once: false });
+    }
+
+    // Helper function to setup time updater
+    function setupTimeUpdater() {
+      updateDateTime();
+      setInterval(updateDateTime, 1000);
+    }
+  </script>
+</body>
+
+</html>

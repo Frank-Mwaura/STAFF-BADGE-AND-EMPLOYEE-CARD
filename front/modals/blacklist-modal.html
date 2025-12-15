@@ -1,0 +1,141 @@
+<!-- modals/blacklist-modal.html - CLEAN, NO INLINE SCRIPT -->
+
+<div class="modal fade" id="blacklistModal" tabindex="-1" aria-labelledby="blacklistModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-scrollable">
+    <div class="modal-content shadow-lg border-0">
+      <div class="modal-header bg-danger text-white">
+        <h5 class="modal-title fw-bold" id="blacklistModalLabel">
+          <i class="fas fa-ban me-2"></i>Blacklist Management
+        </h5>
+        <button type="button" class="btn-close btn-close-white" onclick="window.nuclearModal.hide('blacklistModal')"
+          aria-label="Close"></button>
+      </div>
+
+      <div class="modal-body p-4">
+        <!-- Add to Blacklist Section -->
+        <div class="card border-danger shadow-sm mb-4">
+          <div class="card-header bg-light border-danger border-bottom">
+            <h6 class="mb-0 fw-bold text-danger">
+              <i class="fas fa-user-slash me-2"></i>Add Person to Blacklist
+            </h6>
+          </div>
+          <div class="card-body">
+            <div class="row g-3">
+              <div class="col-md-4">
+                <label class="form-label fw-semibold">ID Type *</label>
+                <select class="form-select" id="blIdType" required>
+                  <option value="">Select ID Type</option>
+                  <option value="National ID">National ID</option>
+                  <option value="Alien ID">Alien ID</option>
+                  <option value="Passport ID">Passport ID</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label fw-semibold">ID Number *</label>
+                <input type="text" class="form-control" id="blIdNumber" placeholder="e.g. 33498198" required>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label fw-semibold">Full Name *</label>
+                <input type="text" class="form-control" id="blFullName" placeholder="Joel Jeremiah Rupiah" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">Phone Number</label>
+                <input type="tel" class="form-control" id="blPhone" placeholder="0106037925">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">Reason *</label>
+                <select class="form-select" id="blReason" required>
+                  <option value="">Select Reason</option>
+                  <option value="Security Threat">Security Threat</option>
+                  <option value="Theft">Theft</option>
+                  <option value="Fraud">Fraud</option>
+                  <option value="Violence">Violence</option>
+                  <option value="Harassment">Harassment</option>
+                  <option value="Trespassing">Trespassing</option>
+                  <option value="Disruptive Behavior">Disruptive Behavior</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div class="col-12">
+                <label class="form-label fw-semibold">Notes (Optional)</label>
+                <textarea class="form-control" id="blNotes" rows="3"
+                  placeholder="Additional incident details..."></textarea>
+              </div>
+              <div class="col-12">
+                <button type="button" id="addToBlacklistBtn" class="btn btn-danger">
+                  <i class="fas fa-ban me-2"></i>Add to Blacklist
+                </button>
+                <button type="button" id="clearBlacklistFormBtn" class="btn btn-outline-secondary ms-2">
+                  <i class="fas fa-redo me-2"></i>Clear
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Search & Filter (optional - can be added later) -->
+        <div class="d-flex gap-3 mb-4">
+          <div class="flex-grow-1">
+            <div class="input-group">
+              <span class="input-group-text"><i class="fas fa-search"></i></span>
+              <input type="text" class="form-control" id="blacklistSearchInput"
+                placeholder="Search by name, ID, phone...">
+            </div>
+          </div>
+          <select class="form-select w-auto" id="blacklistStatusFilter">
+            <option value="all">All Records</option>
+            <option value="active">Active Only</option>
+            <option value="removed">Removed Only</option>
+          </select>
+        </div>
+
+        <!-- Blacklist Table -->
+        <div class="card border-0 shadow-sm">
+          <div class="card-header bg-light d-flex justify-content-between align-items-center">
+            <h6 class="mb-0 fw-bold">Blacklisted Persons</h6>
+            <span class="badge bg-danger fs-6" id="blacklistCountBadge">Loading...</span>
+          </div>
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-hover mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>ID Type</th>
+                    <th>ID Number</th>
+                    <th>Name</th>
+                    <th>Phone</th>
+                    <th>Reason</th>
+                    <th>Added</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="blacklistTableBody">
+                  <!-- Filled by blacklist.js -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="window.nuclearModal.hide('blacklistModal')">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  #blacklistModal .modal-dialog {
+    max-width: 1100px;
+  }
+
+  #blacklistModal .modal-body {
+    max-height: calc(100vh - 200px);
+    overflow-y: auto;
+  }
+</style>

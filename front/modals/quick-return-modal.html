@@ -1,0 +1,111 @@
+<!-- modals/quick-return-modal.html - Quick Return Modal (HTML ONLY) -->
+
+<div class="modal fade" id="quickReturnModal" tabindex="-1" aria-labelledby="quickReturnTitle" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content shadow-lg border-0">
+      <div class="modal-header bg-warning text-dark">
+        <div class="d-flex align-items-center">
+          <i class="fas fa-undo-alt fa-2x me-3"></i>
+          <div>
+            <h5 class="modal-title mb-0 fw-bold" id="quickReturnTitle">Quick Return / Check-Out</h5>
+            <small>Scan card or enter number to process exit</small>
+          </div>
+        </div>
+        <button type="button" class="btn-close" onclick="window.nuclearModal.hide('quickReturnModal')"
+          aria-label="Close"></button>
+      </div>
+
+      <div class="modal-body p-4">
+        <!-- Card Input -->
+        <div class="row g-3 mb-4">
+          <div class="col-12">
+            <label for="returnCardNumber" class="form-label fw-bold fs-6">
+              <i class="fas fa-id-card me-1 text-primary"></i>Card Number *
+            </label>
+            <div class="input-group input-group-lg">
+              <span class="input-group-text bg-light">
+                <i class="fas fa-qrcode text-success" id="scannerIcon"></i>
+              </span>
+              <input type="text" class="form-control form-control-lg shadow-sm" id="returnCardNumber"
+                placeholder="Enter card number..." maxlength="20" autofocus autocomplete="off">
+              <button class="btn btn-outline-secondary" type="button" id="copyCardBtn" disabled title="Copy">
+                <i class="fas fa-copy"></i>
+              </button>
+              <div class="input-group-text bg-light">
+                <div class="spinner-border spinner-border-sm text-primary d-none" id="scanningSpinner" role="status">
+                  <span class="visually-hidden">Scanning...</span>
+                </div>
+              </div>
+            </div>
+            <div class="form-text">Supports barcode/QR scanning on mobile</div>
+          </div>
+        </div>
+
+        <!-- Visitor Info Card -->
+        <div id="returnVisitorInfo" class="d-none">
+          <div class="card border-0 shadow-sm">
+            <div class="card-header bg-light border-0 py-3">
+              <h6 class="mb-0 fw-bold text-uppercase text-muted">
+                <i class="fas fa-user-check me-2"></i>Visitor Details
+              </h6>
+            </div>
+            <div class="card-body p-4">
+              <!-- Personal Info -->
+              <div class="row mb-3 g-3">
+                <div class="col-md-8">
+                  <h5 class="fw-bold mb-2" id="returnVisitorName">John Doe</h5>
+                  <div class="d-flex flex-wrap gap-2 small">
+                    <span class="badge bg-primary"><i class="fas fa-id-badge me-1"></i><span id="returnIdType">National
+                        ID</span></span>
+                    <span class="badge bg-info"><i class="fas fa-mobile-alt me-1"></i><span id="returnMobile">+254 700
+                        123 456</span></span>
+                  </div>
+                </div>
+                <div class="col-md-4 text-md-end">
+                  <span class="badge bg-success fs-6 px-3 py-2" id="returnDurationBadge">
+                    <i class="fas fa-clock me-1"></i>00:45
+                  </span>
+                </div>
+              </div>
+
+              <!-- Visit Details -->
+              <div class="row g-2 small">
+                <div class="col-6"><strong>ID Number:</strong> <span id="returnIdNumber">-</span></div>
+                <div class="col-6"><strong>Check-in:</strong> <span id="returnCheckInTime">-</span></div>
+                <div class="col-6"><strong>Directorate:</strong> <span id="returnDirectorate">-</span></div>
+                <div class="col-6"><strong>Department:</strong> <span id="returnDepartment">-</span></div>
+                <div class="col-6"><strong>Section:</strong> <span id="returnSection">-</span></div>
+                <div class="col-6"><strong>Floor:</strong> <span id="returnFloor">-</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Alerts -->
+        <div id="returnSuccessAlert" class="alert alert-success border-start border-4 border-success d-none mt-3"
+          role="alert">
+          <i class="fas fa-check-circle me-2"></i>
+          <span id="returnSuccessMsg"></span>
+        </div>
+        <div id="returnAlert" class="alert alert-warning border-start border-4 border-warning d-none mt-3" role="alert">
+          <i class="fas fa-exclamation-triangle me-2"></i>
+          <span id="returnErrorMsg"></span>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="modal-footer border-0 pt-0 d-flex justify-content-between align-items-center">
+        <button type="button" class="btn btn-outline-secondary" onclick="window.nuclearModal.hide('quickReturnModal')">
+          <i class="fas fa-times me-2"></i>Cancel
+        </button>
+        <button type="button" class="btn btn-success btn-lg px-4" id="processReturnBtn" disabled>
+          <span class="d-flex align-items-center">
+            <span class="spinner-border spinner-border-sm d-none me-2" id="processSpinner"></span>
+            <i class="fas fa-sign-out-alt me-2"></i>
+            <span id="processBtnText">Process Return</span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

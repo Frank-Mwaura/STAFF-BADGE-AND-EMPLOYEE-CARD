@@ -1,0 +1,319 @@
+<!-- modals/employee-badge-modal.html - Employee Badge Modal (FIXED ID) -->
+
+<div class="modal fade" id="employeeModal" tabindex="-1" aria-labelledby="employeeModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content shadow-lg border-0">
+      <div class="modal-header bg-info text-white">
+        <div>
+          <h5 class="modal-title fw-bold mb-0" id="employeeModalLabel">
+            <i class="fas fa-id-card me-2"></i>Create Employee Badge
+          </h5>
+          <small class="opacity-75">Generate NTSA staff identification badge</small>
+        </div>
+        <button type="button" class="btn-close btn-close-white" onclick="window.nuclearModal.hide('employeeModal')" aria-label="Close"></button>
+      </div>
+
+      <div class="modal-body p-4">
+        <form id="employeeBadgeForm">
+          <div class="row">
+            <!-- Left Column: Employee Info -->
+            <div class="col-md-6 border-end">
+              <h6 class="text-secondary mb-3 fw-bold">
+                <i class="fas fa-user me-2"></i>Employee Information
+              </h6>
+
+              <div class="mb-3">
+                <label for="empId" class="form-label fw-semibold">Employee ID *</label>
+                <div class="input-group">
+                  <input type="text" id="empId" class="form-control" placeholder="Enter Employee ID" required>
+                  <button type="button" id="fetchEmployeeBtn" class="btn btn-outline-secondary">
+                    <i class="fas fa-search me-1"></i>Fetch
+                  </button>
+                </div>
+                <small class="form-text text-muted">Enter Employee ID and click Fetch</small>
+              </div>
+
+              <div class="mb-3">
+                <label for="empName" class="form-label fw-semibold">Full Name *</label>
+                <input type="text" id="empName" class="form-control" placeholder="Full Name" required>
+              </div>
+
+              <div class="mb-3">
+                <label for="empPosition" class="form-label fw-semibold">Position *</label>
+                <input type="text" id="empPosition" class="form-control" placeholder="Position" required>
+              </div>
+
+              <div class="mb-3">
+                <label for="empDepartment" class="form-label fw-semibold">Department *</label>
+                <select class="form-select" id="empDepartment" required>
+                  <option value="">Select Department</option>
+                  <option value="Administration">Administration</option>
+                  <option value="Finance">Finance</option>
+                  <option value="Human Resources">Human Resources</option>
+                  <option value="IT Department">IT Department</option>
+                  <option value="Legal Affairs">Legal Affairs</option>
+                  <option value="Operations">Operations</option>
+                  <option value="Road Safety">Road Safety</option>
+                  <option value="Vehicle Inspection">Vehicle Inspection</option>
+                </select>
+              </div>
+
+              <div class="mb-3">
+                <label for="empType" class="form-label fw-semibold">Employment Type *</label>
+                <select class="form-select" id="empType" required>
+                  <option value="">Select Type</option>
+                  <option value="permanent">Permanent</option>
+                  <option value="contract">Contract</option>
+                  <option value="intern">Intern</option>
+                  <option value="temporary">Temporary</option>
+                </select>
+              </div>
+
+              <div class="mb-3" id="validUntilSection" style="display: none;">
+                <label for="empValidUntil" class="form-label fw-semibold">Valid Until *</label>
+                <input type="date" id="empValidUntil" class="form-control">
+              </div>
+
+              <div class="mb-3">
+                <label for="empPhoto" class="form-label fw-semibold">Upload Photo</label>
+                <input type="file" id="empPhoto" class="form-control" accept="image/*">
+                <div class="form-text">JPG, PNG - Max 2MB</div>
+              </div>
+            </div>
+
+            <!-- Right Column: Badge Preview -->
+            <div class="col-md-6">
+              <h6 class="text-secondary mb-3 fw-bold">
+                <i class="fas fa-eye me-2"></i>Badge Preview
+              </h6>
+
+              <div class="text-center mb-3">
+                <div class="btn-group" role="group">
+                  <button type="button" class="btn btn-outline-primary btn-sm active" id="showFrontBtn">
+                    <i class="fas fa-id-card me-1"></i>Front
+                  </button>
+                  <button type="button" class="btn btn-outline-secondary btn-sm" id="showBackBtn">
+                    <i class="fas fa-id-card-alt me-1"></i>Back
+                  </button>
+                </div>
+              </div>
+
+              <!-- Badge Container -->
+              <div class="badge-preview-container" style="max-width: 350px; margin: 0 auto;">
+                <!-- Front Badge -->
+                <div class="badge-preview badge-front" id="badgeFront" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 15px; padding: 20px; color: white; box-shadow: 0 4px 15px rgba(0,0,0,0.2);">
+                  <div class="text-center mb-3">
+                    <div style="font-size: 11px; font-weight: 600; letter-spacing: 1px;">NATIONAL TRANSPORT AND SAFETY AUTHORITY</div>
+                    <div style="font-size: 9px; margin-top: 2px; opacity: 0.9;">Keep our roads safe</div>
+                  </div>
+                  
+                  <div class="text-center mb-2">
+                    <div class="badge bg-warning text-dark px-3 py-1" style="font-size: 10px; font-weight: 700;">STAFF ID</div>
+                  </div>
+                  
+                  <div class="text-center mb-3">
+                    <div class="photo-placeholder bg-white mx-auto" id="photoDisplay" style="width: 100px; height: 120px; border-radius: 8px; display: flex; align-items: center; justify-content: center; overflow: hidden;">
+                      <i class="fas fa-user fa-3x text-muted"></i>
+                    </div>
+                  </div>
+                  
+                  <div class="badge-details" style="font-size: 11px; line-height: 1.6;">
+                    <div><strong>Name:</strong> <span id="displayName">-</span></div>
+                    <div><strong>Staff No:</strong> <span id="displayId">-</span></div>
+                    <div><strong>Position:</strong> <span id="displayPosition">-</span></div>
+                    <div><strong>Dept:</strong> <span id="displayDepartment">-</span></div>
+                    <div><strong>Type:</strong> <span id="displayType">-</span></div>
+                    <div><strong>Issued:</strong> <span id="displayIssued">-</span></div>
+                  </div>
+                </div>
+
+                <!-- Back Badge -->
+                <div class="badge-preview badge-back" id="badgeBack" style="display: none; background: white; border: 2px solid #667eea; border-radius: 15px; padding: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+                  <div class="text-center mb-3">
+                    <div style="border-bottom: 2px solid #333; padding-bottom: 5px; margin-bottom: 5px;"></div>
+                    <small><strong>Authorized Signature</strong></small>
+                  </div>
+                  
+                  <div class="mb-3" style="font-size: 10px; line-height: 1.5;">
+                    <p><strong>This card is the property of National Transport and Safety Authority.</strong></p>
+                    <p>It must be carried while on duty and returned at the end of service or on demand.</p>
+                  </div>
+                  
+                  <div style="font-size: 9px; line-height: 1.4; color: #666;">
+                    <div><strong>316 Upperhill Chambers, 2nd Ngong Avenue</strong></div>
+                    <div>Tel. +254 20 2395824 | P.O.Box 3602 - 00506</div>
+                    <div>Email: info@ntsa.go.ke | www.ntsa.go.ke</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Alert Area -->
+          <div id="badgeAlert" class="alert d-none mt-3" role="alert"></div>
+        </form>
+      </div>
+
+      <div class="modal-footer border-0">
+        <button type="button" class="btn btn-outline-secondary" onclick="window.nuclearModal.hide('employeeModal')">
+          <i class="fas fa-times me-1"></i>Cancel
+        </button>
+        <button type="button" class="btn btn-success" id="saveBadgeBtn">
+          <i class="fas fa-save me-2"></i>Save Badge
+        </button>
+        <button type="button" class="btn btn-primary" id="printBadgeBtn">
+          <i class="fas fa-print me-2"></i>Print Badge
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Initialize Employee Badge Modal
+(function() {
+  'use strict';
+  
+  console.log('✅ Employee Badge modal loaded');
+  
+  function initEmployeeBadgeModal() {
+    const form = document.getElementById('employeeBadgeForm');
+    const empTypeSelect = document.getElementById('empType');
+    const validUntilSection = document.getElementById('validUntilSection');
+    const showFrontBtn = document.getElementById('showFrontBtn');
+    const showBackBtn = document.getElementById('showBackBtn');
+    const badgeFront = document.getElementById('badgeFront');
+    const badgeBack = document.getElementById('badgeBack');
+    const fetchBtn = document.getElementById('fetchEmployeeBtn');
+    const saveBtn = document.getElementById('saveBadgeBtn');
+    const printBtn = document.getElementById('printBadgeBtn');
+    const photoInput = document.getElementById('empPhoto');
+    
+    if (!form) {
+      setTimeout(initEmployeeBadgeModal, 100);
+      return;
+    }
+    
+    // Show/hide valid until field based on employment type
+    empTypeSelect.addEventListener('change', function() {
+      if (this.value === 'permanent') {
+        validUntilSection.style.display = 'none';
+        document.getElementById('empValidUntil').removeAttribute('required');
+      } else if (this.value) {
+        validUntilSection.style.display = 'block';
+        document.getElementById('empValidUntil').setAttribute('required', '');
+      }
+    });
+    
+    // Toggle front/back view
+    showFrontBtn.addEventListener('click', function() {
+      badgeFront.style.display = 'block';
+      badgeBack.style.display = 'none';
+      this.classList.add('active');
+      showBackBtn.classList.remove('active');
+    });
+    
+    showBackBtn.addEventListener('click', function() {
+      badgeFront.style.display = 'none';
+      badgeBack.style.display = 'block';
+      this.classList.add('active');
+      showFrontBtn.classList.remove('active');
+    });
+    
+    // Update badge preview as form is filled
+    ['empId', 'empName', 'empPosition', 'empDepartment', 'empType'].forEach(fieldId => {
+      const field = document.getElementById(fieldId);
+      if (field) {
+        field.addEventListener('input', updateBadgePreview);
+        field.addEventListener('change', updateBadgePreview);
+      }
+    });
+    
+    function updateBadgePreview() {
+      document.getElementById('displayName').textContent = document.getElementById('empName').value || '-';
+      document.getElementById('displayId').textContent = document.getElementById('empId').value || '-';
+      document.getElementById('displayPosition').textContent = document.getElementById('empPosition').value || '-';
+      document.getElementById('displayDepartment').textContent = document.getElementById('empDepartment').value || '-';
+      document.getElementById('displayType').textContent = document.getElementById('empType').value.toUpperCase() || '-';
+      document.getElementById('displayIssued').textContent = new Date().toLocaleDateString();
+    }
+    
+    // Photo upload
+    photoInput.addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(event) {
+          const photoDisplay = document.getElementById('photoDisplay');
+          photoDisplay.innerHTML = `<img src="${event.target.result}" style="width: 100%; height: 100%; object-fit: cover;">`;
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+    
+    // Fetch employee data
+    fetchBtn.addEventListener('click', function() {
+      const empId = document.getElementById('empId').value;
+      if (!empId) {
+        alert('⚠️ Please enter an Employee ID first');
+        return;
+      }
+      
+      this.disabled = true;
+      this.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Fetching...';
+      
+      setTimeout(() => {
+        // Mock data - replace with real API call
+        document.getElementById('empName').value = 'John Kamau Mwangi';
+        document.getElementById('empPosition').value = 'Senior Inspector';
+        document.getElementById('empDepartment').value = 'Road Safety';
+        document.getElementById('empType').value = 'permanent';
+        
+        updateBadgePreview();
+        
+        this.disabled = false;
+        this.innerHTML = '<i class="fas fa-search me-1"></i>Fetch';
+        
+        alert('✅ Employee data fetched successfully');
+      }, 1000);
+    });
+    
+    // Save badge
+    saveBtn.addEventListener('click', function() {
+      if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+      }
+      
+      this.disabled = true;
+      this.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Saving...';
+      
+      setTimeout(() => {
+        this.disabled = false;
+        this.innerHTML = '<i class="fas fa-save me-2"></i>Save Badge';
+        alert('✅ Badge saved successfully!');
+        window.nuclearModal.hide('employeeModal');
+        form.reset();
+      }, 1500);
+    });
+    
+    // Print badge
+    printBtn.addEventListener('click', function() {
+      if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+      }
+      
+      alert('🖨️ Printing badge...\n\n(Print functionality would be implemented here)');
+    });
+    
+    console.log('✅ Employee Badge modal initialized');
+  }
+  
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initEmployeeBadgeModal);
+  } else {
+    initEmployeeBadgeModal();
+  }
+})();
+</script>
