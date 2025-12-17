@@ -96,7 +96,8 @@ async function loadAllCards() {
     // Option 2: Load from API
     else if (typeof apiClient !== 'undefined') {
       console.log('🌐 Loading cards from API');
-      const response = await apiClient.getCards();
+      // ✅ CORRECT
+const response = await apiClient.getAllCards();
       if (response.success) {
         cardsData = response.data;
         

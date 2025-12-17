@@ -135,7 +135,9 @@
         console.log("✅ Card added via API:", result);
         showSuccessMessage(cardData.cardId, true);
         // Optional: refresh card list
-        if (typeof loadAllCards === "function") loadAllCards();
+        if (window.CardManagement && typeof window.CardManagement.loadAllCards === "function") {
+  window.CardManagement.loadAllCards();
+}
         return;
       } else {
         throw new Error(result.message || "API returned failure");

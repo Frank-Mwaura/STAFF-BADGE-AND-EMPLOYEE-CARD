@@ -715,7 +715,70 @@ app.get("/api/visitors", authenticateToken, async (req, res) => {
       .json(ApiResponse.error("Failed to retrieve visitors: " + error.message));
   }
 });
+// ===============================================
+// 📋 VISITOR HISTORY ENDPOINT - ADD THIS TO YOUR SERVER.JS
+// Add this AFTER the existing blacklist routes (around line 1550)
+// ===============================================
 
+// Get visitor history by ID number
+app.get("/api/visitors/history/:idNumber", authenticateToken, async (req, res) => {
+  try {
+    const { idNumber } = req.params;
+    
+    console.log(`📡 Fetching visitor history from LOCAL database (127.0.0.1) for ID: ${idNumber}`);
+
+    const visits = await DatabaseService.query(`
+      SELECT 
+        id,
+        id_number as idNumber,
+        first_name as firstName,
+        second_name as secondName,
+        surname,
+        phone,
+        email,
+        company,
+        host_name as hostName,
+        host_department as hostDepartment,
+        visit_floor as visitFloor,
+        visit_section as visitSection,
+        visit_purpose as visitPurpose,
+        expected_duration_hours as expectedDuration,
+        check_in_time as checkInTime,
+        check_out_time as checkOutTime,
+        status,
+        card_id as cardId,
+        created_at as createdAt
+      FROM visitors
+      WHERE id_number = ?
+      ORDER BY check_in_time DESC
+      LIMIT 10
+    `, [idNumber]);
+
+    if (visits.length === 0) {
+      console.log(`📝 No previous visits found in LOCAL database for ID: ${idNumber}`);
+      return res.status(404).json(
+        ApiResponse.error('No previous visits found', { 
+          source: 'local_database',
+          server: '127.0.0.1',
+          database: dbConfig.database
+        })
+      );
+    }
+
+    console.log(`✅ Found ${visits.length} previous visit(s) in LOCAL database for ID: ${idNumber}`);
+    console.log(`   Most recent visit: ${visits[0].checkInTime}`);
+
+    res.json(ApiResponse.success(visits, `Found ${visits.length} previous visits`));
+
+  } catch (error) {
+    console.error('❌ Visitor history fetch error from LOCAL database:', error);
+    console.error('   Database:', dbConfig.database);
+    console.error('   Host:', dbConfig.host);
+    console.error('   Requested ID:', req.params.idNumber);
+    
+    res.status(500).json(ApiResponse.error('Failed to fetch visitor history: ' + error.message));
+  }
+});
 // Get all active visitors - SIMPLIFIED VERSION
 app.get("/api/visitors/active", authenticateToken, async (req, res) => {
   try {
@@ -1675,26 +1738,29 @@ app.post(
   }
 );
 
-// ===============================================
-// ⚠️ BLACKLIST MANAGEMENT ROUTES
-// ===============================================
-
-// Get blacklist
+// Get blacklist - ENHANCED with local database confirmation
 app.get("/api/blacklist", authenticateToken, async (req, res) => {
   try {
+    console.log('📡 Fetching blacklist from LOCAL database (127.0.0.1)...');
+    
     const blacklist = await DatabaseService.query(`
             SELECT bl.*, 
-                   CONCAT_WS(' ', u1.first_name, u1.second_name, u1.surname) as added_by_name
+                   CONCAT_WS(' ', u1.first_name, u1.second_name, u1.surname) as added_by_name,
+                   CONCAT_WS(' ', bl.first_name, bl.second_name, bl.surname) as full_name
             FROM blacklist bl
             LEFT JOIN users u1 ON bl.added_by = u1.id
             WHERE bl.status = 'active'
             ORDER BY bl.date_added DESC
         `);
 
-    res.json(ApiResponse.success(blacklist));
+    console.log(`✅ Found ${blacklist.length} active blacklisted entries in LOCAL database`);
+
+    res.json(ApiResponse.success(blacklist, "Blacklist retrieved successfully"));
   } catch (error) {
-    console.error("Get blacklist error:", error);
-    res.status(500).json(ApiResponse.error("Failed to retrieve blacklist"));
+    console.error('❌ Blacklist fetch error from LOCAL database:', error);
+    console.error('   Database:', dbConfig.database);
+    console.error('   Host:', dbConfig.host);
+    res.status(500).json(ApiResponse.error("Failed to retrieve blacklist: " + error.message));
   }
 });
 

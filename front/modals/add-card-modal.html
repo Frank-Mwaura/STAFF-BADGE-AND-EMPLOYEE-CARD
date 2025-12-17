@@ -1,7 +1,8 @@
 <!-- ============================================================= -->
-<!-- ADD CARD MODAL - COMPLETE & FIXED                            -->
+<!-- ADD CARD MODAL - ENHANCED & PRODUCTION READY                 -->
 <!-- File: modals/add-card-modal.html                             -->
 <!-- Fully integrated with card-management.js and nuclearModal    -->
+<!-- Auto-formats NTSA card numbers                                -->
 <!-- ============================================================= -->
 
 <div class="modal fade" id="cardModal" tabindex="-1" aria-labelledby="cardModalLabel" aria-hidden="true">
@@ -16,22 +17,31 @@
           </h5>
           <small class="opacity-75">Register a new card in the system</small>
         </div>
-        <button type="button" class="btn-close btn-close-white" onclick="window.nuclearModal.hide('cardModal')"
-          aria-label="Close"></button>
+        <button type="button" class="btn-close btn-close-white" 
+                onclick="window.nuclearModal.hide('cardModal')"
+                aria-label="Close"></button>
       </div>
 
       <!-- Modal Body -->
       <div class="modal-body p-4">
         <form id="addCardForm">
 
-          <!-- Card Number -->
+          <!-- Card Number with Auto-formatting -->
           <div class="mb-3">
             <label for="newCardId" class="form-label fw-semibold">
               <i class="fas fa-hashtag me-1 text-primary"></i>Card Number *
             </label>
-            <input type="text" class="form-control form-control-lg" id="newCardId"
-              placeholder="Enter card number (e.g., 001, 002...)" maxlength="10" required>
-            <div class="form-text">Use numeric or alphanumeric format (3-10 characters)</div>
+            <input type="text" 
+                   class="form-control form-control-lg" 
+                   id="newCardId"
+                   placeholder="e.g., NTSA001, NTSA002..." 
+                   maxlength="7"
+                   required>
+            <div class="form-text">
+              <i class="fas fa-info-circle me-1"></i>
+              Format: <strong>NTSA001</strong> to <strong>NTSA200</strong>
+              <span id="cardIdPreview" class="ms-2 badge bg-secondary d-none"></span>
+            </div>
           </div>
 
           <!-- Card Type -->
@@ -41,26 +51,30 @@
             </label>
             <select class="form-select form-select-lg" id="newCardType" required>
               <option value="">-- Select Card Type --</option>
-              <option value="visitor">Visitor Card</option>
+              <option value="visitor" selected>Visitor Card</option>
               <option value="contractor">Contractor Card</option>
               <option value="temporary">Temporary Access</option>
               <option value="vip">VIP Card</option>
             </select>
           </div>
 
-          <!-- Card Color (Optional) -->
+          <!-- Card Color -->
           <div class="mb-3">
             <label for="cardColor" class="form-label fw-semibold">
               <i class="fas fa-palette me-1 text-primary"></i>Card Color (Optional)
             </label>
             <select class="form-select" id="cardColor">
               <option value="">-- Select Color --</option>
-              <option value="blue">Blue</option>
+              <option value="blue" selected>Blue</option>
               <option value="green">Green</option>
               <option value="yellow">Yellow</option>
               <option value="red">Red</option>
               <option value="white">White</option>
             </select>
+            <div class="form-text">
+              <i class="fas fa-circle me-1" id="colorPreview" style="color: #0d6efd;"></i>
+              Preview color
+            </div>
           </div>
 
           <!-- Status -->
@@ -69,7 +83,7 @@
               <i class="fas fa-toggle-on me-1 text-primary"></i>Initial Status *
             </label>
             <select class="form-select" id="cardStatus" required>
-              <option value="available">Available</option>
+              <option value="available" selected>Available</option>
               <option value="maintenance">In Maintenance</option>
               <option value="damaged">Damaged</option>
             </select>
@@ -80,25 +94,36 @@
             <label for="cardNotes" class="form-label fw-semibold">
               <i class="fas fa-sticky-note me-1 text-primary"></i>Notes (Optional)
             </label>
-            <textarea class="form-control" id="cardNotes" rows="3"
-              placeholder="Any additional notes about this card..."></textarea>
+            <textarea class="form-control" 
+                      id="cardNotes" 
+                      rows="3"
+                      maxlength="200"
+                      placeholder="Any additional notes about this card..."></textarea>
+            <div class="form-text">
+              <span id="noteCounter">0</span>/200 characters
+            </div>
           </div>
 
           <!-- Alert Area -->
           <div id="cardAlert" class="alert d-none" role="alert"></div>
+
         </form>
       </div>
 
       <!-- Modal Footer -->
       <div class="modal-footer border-0">
-        <button type="button" class="btn btn-outline-secondary" onclick="window.nuclearModal.hide('cardModal')">
+        <button type="button" 
+                class="btn btn-outline-secondary" 
+                onclick="window.nuclearModal.hide('cardModal')">
           <i class="fas fa-times me-1"></i>Cancel
         </button>
 
-        <button type="button" class="btn btn-primary btn-lg" id="createCardBtn">
+        <button type="button" 
+                class="btn btn-primary btn-lg" 
+                id="createCardBtn">
           <span class="d-flex align-items-center">
             <span class="spinner-border spinner-border-sm d-none me-2" id="cardSpinner"></span>
-            <i class="fas fa-plus me-2"></i>
+            <i class="fas fa-plus me-2" id="cardBtnIcon"></i>
             <span id="cardBtnText">Add Card</span>
           </span>
         </button>
@@ -107,3 +132,244 @@
     </div>
   </div>
 </div>
+
+<script>
+(function() {
+  'use strict';
+  
+  console.log('🎨 Initializing Add Card Modal enhancements...');
+  
+  // Wait for DOM to be ready
+  function initEnhancements() {
+    const cardIdInput = document.getElementById('newCardId');
+    const cardColorSelect = document.getElementById('cardColor');
+    const cardNotesTextarea = document.getElementById('cardNotes');
+    const colorPreview = document.getElementById('colorPreview');
+    const noteCounter = document.getElementById('noteCounter');
+    const cardIdPreview = document.getElementById('cardIdPreview');
+    
+    if (!cardIdInput) {
+      console.warn('⚠️ Card modal elements not ready, retrying...');
+      setTimeout(initEnhancements, 500);
+      return;
+    }
+    
+    // ==========================================
+    // AUTO-FORMAT CARD NUMBER
+    // ==========================================
+    cardIdInput.addEventListener('input', function(e) {
+      let value = e.target.value.toUpperCase();
+      
+      // Remove any non-alphanumeric characters
+      value = value.replace(/[^A-Z0-9]/g, '');
+      
+      // Auto-add NTSA prefix if user just types numbers
+      if (/^\d+$/.test(value) && !value.startsWith('NTSA')) {
+        value = 'NTSA' + value.padStart(3, '0');
+      }
+      
+      // Validate format: NTSA followed by digits
+      if (value.startsWith('NTSA')) {
+        const numPart = value.substring(4);
+        if (numPart && /^\d+$/.test(numPart)) {
+          const num = parseInt(numPart, 10);
+          if (num >= 1 && num <= 200) {
+            cardIdPreview.textContent = '✓ Valid';
+            cardIdPreview.className = 'ms-2 badge bg-success';
+            cardIdPreview.classList.remove('d-none');
+          } else {
+            cardIdPreview.textContent = '✗ Must be 001-200';
+            cardIdPreview.className = 'ms-2 badge bg-danger';
+            cardIdPreview.classList.remove('d-none');
+          }
+        } else if (value.length > 4) {
+          cardIdPreview.textContent = '✗ Numbers only after NTSA';
+          cardIdPreview.className = 'ms-2 badge bg-warning';
+          cardIdPreview.classList.remove('d-none');
+        }
+      } else if (value.length > 0) {
+        cardIdPreview.textContent = 'Type number (e.g., 001)';
+        cardIdPreview.className = 'ms-2 badge bg-info';
+        cardIdPreview.classList.remove('d-none');
+      } else {
+        cardIdPreview.classList.add('d-none');
+      }
+      
+      e.target.value = value;
+    });
+    
+    // ==========================================
+    // COLOR PREVIEW
+    // ==========================================
+    const colorMap = {
+      'blue': '#0d6efd',
+      'green': '#198754',
+      'yellow': '#ffc107',
+      'red': '#dc3545',
+      'white': '#f8f9fa'
+    };
+    
+    cardColorSelect.addEventListener('change', function(e) {
+      const color = e.target.value;
+      if (color && colorPreview) {
+        colorPreview.style.color = colorMap[color] || '#6c757d';
+      }
+    });
+    
+    // ==========================================
+    // CHARACTER COUNTER
+    // ==========================================
+    if (cardNotesTextarea && noteCounter) {
+      cardNotesTextarea.addEventListener('input', function(e) {
+        const length = e.target.value.length;
+        noteCounter.textContent = length;
+        
+        if (length > 180) {
+          noteCounter.style.color = '#dc3545';
+        } else if (length > 150) {
+          noteCounter.style.color = '#ffc107';
+        } else {
+          noteCounter.style.color = '#6c757d';
+        }
+      });
+    }
+    
+    // ==========================================
+    // FOCUS ON MODAL OPEN
+    // ==========================================
+    window.addEventListener('modalOpened', function(e) {
+      if (e.detail === 'cardModal') {
+        setTimeout(() => {
+          if (cardIdInput) cardIdInput.focus();
+          
+          // Reset preview badges
+          if (cardIdPreview) cardIdPreview.classList.add('d-none');
+          if (noteCounter) noteCounter.textContent = '0';
+        }, 300);
+      }
+    });
+    
+    // ==========================================
+    // KEYBOARD SHORTCUTS
+    // ==========================================
+    document.getElementById('addCardForm')?.addEventListener('keydown', function(e) {
+      // Ctrl/Cmd + Enter to submit
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        document.getElementById('createCardBtn')?.click();
+      }
+      
+      // Escape to close
+      if (e.key === 'Escape') {
+        window.nuclearModal?.hide('cardModal');
+      }
+    });
+    
+    console.log('✅ Add Card Modal enhancements initialized');
+  }
+  
+  // Initialize when DOM is ready
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initEnhancements);
+  } else {
+    initEnhancements();
+  }
+  
+})();
+</script>
+
+<style>
+/* ============================================================= */
+/* ADD CARD MODAL STYLES                                         */
+/* ============================================================= */
+
+/* Card number input highlight on valid format */
+#newCardId:valid {
+  border-color: #198754;
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3e%3cpath fill='%23198754' d='M2.3 6.73L.6 4.53c-.4-1.04.46-1.4 1.1-.8l1.1 1.4 3.4-3.8c.6-.63 1.6-.27 1.2.7l-4 4.6c-.43.5-.8.4-1.1.1z'/%3e%3c/svg%3e");
+  background-repeat: no-repeat;
+  background-position: right calc(.375em + .1875rem) center;
+  background-size: calc(.75em + .375rem) calc(.75em + .375rem);
+  padding-right: calc(1.5em + .75rem);
+}
+
+#newCardId:invalid {
+  border-color: #dc3545;
+}
+
+/* Color select with visual preview */
+#cardColor {
+  transition: border-color 0.15s ease-in-out;
+}
+
+#cardColor:focus {
+  border-color: #0d6efd;
+  box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+}
+
+/* Notes textarea with character counter */
+#cardNotes {
+  resize: vertical;
+  min-height: 80px;
+}
+
+/* Alert animations */
+#cardAlert {
+  animation: slideIn 0.3s ease-out;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Button loading state */
+#createCardBtn:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+#createCardBtn .spinner-border {
+  width: 1rem;
+  height: 1rem;
+  border-width: 0.15em;
+}
+
+/* Card preview badges */
+.badge {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.25rem 0.5rem;
+}
+
+/* Focus states */
+.form-control:focus,
+.form-select:focus {
+  border-color: #0d6efd;
+  box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+}
+
+/* Modal backdrop blur (modern browsers) */
+@supports (backdrop-filter: blur(5px)) {
+  .modal.show {
+    backdrop-filter: blur(5px);
+  }
+}
+
+/* Responsive adjustments */
+@media (max-width: 576px) {
+  .modal-dialog {
+    margin: 0.5rem;
+  }
+  
+  .modal-body {
+    padding: 1rem !important;
+  }
+}
+</style>
